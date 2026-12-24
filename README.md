@@ -57,6 +57,8 @@ Copy `custom_components/room_state` to the `custom_components` folder of your co
 
 An overlay is a mode that is put on top of the moment, one at a time. Sleep, Away, Manual and Always on are there from the start. You can change them, delete them or create others with **Add overlay**. You can also pin a moment by hand.
 
+Each overlay has an icon and a color. The colors of dawn, day, dusk and night are in the settings of the home and apply to every room. The [cards](docs/cards.md) use them. Others can read them from the `appearance` attribute of **Overlay**.
+
 | Action | What it does |
 |---|---|
 | `room_state.set_overlay` | Puts an overlay, with an optional end: `duration` or `until_next_moment` |
@@ -72,6 +74,15 @@ actions:
       overlay: Sleep
       duration: "08:00:00"
 ```
+
+## Cards
+
+The integration brings two dashboard cards, with a visual editor and support for UIX. There is nothing else to install.
+
+- **Room State: control** changes the overlay and the time of day, with buttons or as a disc.
+- **Room State: history** shows when a room changed state and the light that led to it, as a bar, on a colored background or as a log.
+
+See [all their options](docs/cards.md).
 
 ## License
 

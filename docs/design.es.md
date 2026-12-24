@@ -32,7 +32,7 @@ El **Estado** es el primero que exista de esta lista:
 
 ### Overlays
 
-- La lista es una sola, para el Hogar y todas las habitaciones. Cada overlay tiene nombre, ícono y una duración opcional, y se crea con "Agregar overlay".
+- La lista es una sola, para el Hogar y todas las habitaciones. Cada overlay tiene nombre, ícono, color y una duración opcional, y se crea con "Agregar overlay".
 - **Auto** es fijo y significa "sin overlay".
 - Vienen creados **Sueño**, **Ausente**, **Manual** y **Siempre activo**. Se pueden renombrar o borrar.
 - También se puede fijar a mano cualquier momento activado en esa habitación. El momento real no cambia.
@@ -144,13 +144,14 @@ Una entrada para el Hogar y una subentrada por habitación y por overlay.
 
 | Dónde | Básico | Avanzado |
 |---|---|---|
-| **Hogar** | Sensores exteriores (opcional), momentos opcionales, umbrales | Límites del sol, minutos de confirmación |
+| **Hogar** | Sensores exteriores (opcional), momentos opcionales, umbrales, colores de los momentos | Límites del sol, minutos de confirmación |
 | **Habitación** | Área, sensores de luz (0 o más), luces que los afectan, momentos opcionales, umbrales | Heredar el overlay del Hogar, forma de combinar sensores, valores propios en vez de los del Hogar |
-| **Overlay** | Nombre, ícono, minutos que dura (opcional) | |
+| **Overlay** | Nombre, ícono, color (opcional), minutos que dura (opcional) | |
 
 - Un sensor puede usarse en varias habitaciones. Los umbrales son de la habitación, no del sensor.
 - Al elegir el área, el formulario ya trae sus luces y sensores de luz.
 - En una habitación, las alturas del sol y los minutos vacíos toman los valores del Hogar.
+- Los colores son para las tarjetas. Los de los momentos son uno solo para toda la casa, para poder comparar habitaciones. Cambiarlos no recalcula nada.
 - Los umbrales valen cuando están todos puestos. Mientras falte uno, decide solo el sol.
 - El formulario y las entidades rechazan umbrales en orden incorrecto.
 - "Sugerirlos con el historial" está en la sección de umbrales de los formularios del Hogar y de las habitaciones.
@@ -163,7 +164,7 @@ Cada habitación es un dispositivo asociado a su área. El Hogar es otro disposi
 |---|---|---|
 | Estado | `sensor` | Atributos: `source` (`room`, `home` o `moment`), `until` y `until_next_moment` |
 | Momento | `sensor` | Solo lectura |
-| Overlay | `select` | Incluye Auto |
+| Overlay | `select` | Incluye Auto. Atributo `appearance`: ícono y color de cada opción, para las tarjetas |
 | Umbrales | `number` | "Nivel de…", uno por momento activado, categoría configuración. Se aplican al instante, sin recargar |
 | Luz natural | `sensor` | Diagnóstico, en lux |
 | Motivo | `sensor` | Diagnóstico: qué regla decidió |
@@ -280,7 +281,7 @@ El peor caso es la lámpara sin declarar encendida todas las tardes: 35 minutos,
 2. ~~Hogar, habitaciones y las entidades Momento, Luz natural, Motivo y Umbrales.~~ Hecho.
 3. ~~Overlays, la entidad Estado y las acciones.~~ Hecho.
 4. ~~Sugerencia de umbrales a partir del historial.~~ Hecho.
-5. Tarjetas para ver y controlar los estados.
+5. ~~Tarjetas para ver y controlar los estados.~~ Hecho.
 6. Diagnóstico, que incluye las lecturas de las últimas correcciones.
 
 ## Por decidir

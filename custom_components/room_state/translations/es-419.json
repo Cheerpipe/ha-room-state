@@ -16,6 +16,16 @@
           "dusk": "Si no, sigue siendo Día hasta que empiece Noche."
         },
         "sections": {
+          "colors": {
+            "name": "Colores de los momentos",
+            "description": "Para las tarjetas que muestran el estado del Hogar y sus habitaciones.",
+            "data": {
+              "dawn": "Amanecer",
+              "day": "Día",
+              "dusk": "Ocaso",
+              "night": "Noche"
+            }
+          },
           "levels": {
             "name": "Niveles de luz",
             "description": "Medidos por los sensores exteriores. Déjalos vacíos para usar solo el sol.",
@@ -97,6 +107,16 @@
           "dusk": "Si no, sigue siendo Día hasta que empiece Noche."
         },
         "sections": {
+          "colors": {
+            "name": "Colores de los momentos",
+            "description": "Para las tarjetas que muestran el estado del Hogar y sus habitaciones.",
+            "data": {
+              "dawn": "Amanecer",
+              "day": "Día",
+              "dusk": "Ocaso",
+              "night": "Noche"
+            }
+          },
           "levels": {
             "name": "Niveles de luz",
             "description": "Medidos por los sensores exteriores. Déjalos vacíos para usar solo el sol.",
@@ -332,10 +352,12 @@
           "data": {
             "name": "Nombre",
             "icon": "Ícono",
+            "color": "Color",
             "minutes": "Minutos que dura"
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
+            "color": "Para las tarjetas que muestran este overlay.",
             "minutes": "Déjalo vacío para que siga hasta que lo quites."
           }
         },
@@ -345,10 +367,12 @@
           "data": {
             "name": "Nombre",
             "icon": "Ícono",
+            "color": "Color",
             "minutes": "Minutos que dura"
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
+            "color": "Para las tarjetas que muestran este overlay.",
             "minutes": "Déjalo vacío para que siga hasta que lo quites."
           }
         }
@@ -383,6 +407,11 @@
           "day": "Día",
           "dusk": "Ocaso",
           "night": "Noche"
+        },
+        "state_attributes": {
+          "appearance": {
+            "name": "Aspecto"
+          }
         }
       }
     },
@@ -413,7 +442,12 @@
         }
       },
       "daylight": {
-        "name": "Luz natural"
+        "name": "Luz natural",
+        "state_attributes": {
+          "sensors": {
+            "name": "Sensores de luz"
+          }
+        }
       },
       "moment": {
         "name": "Momento",
@@ -422,6 +456,11 @@
           "day": "Día",
           "dusk": "Ocaso",
           "night": "Noche"
+        },
+        "state_attributes": {
+          "corrected": {
+            "name": "Corregido a mano"
+          }
         }
       },
       "reason": {

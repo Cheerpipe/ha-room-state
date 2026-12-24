@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
@@ -32,6 +33,8 @@ async def async_setup_entry(
 class OverlaySelect(UnitEntity, SelectEntity):
     """What is put on top of the time of day."""
 
+    _unrecorded_attributes = frozenset({"appearance"})
+
     def __init__(self, home: Home, unit: Unit) -> None:
         """Offer the overlays of the home and the moments in use."""
         super().__init__(unit, "overlay")
@@ -47,6 +50,16 @@ class OverlaySelect(UnitEntity, SelectEntity):
     def icon(self) -> str | None:
         """Return the icon chosen for the overlay."""
         return self.unit.overlay.icon if self.unit.overlay else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell cards how to draw every option, not only the one in place."""
+        return {
+            "appearance": {
+                overlay.name: {"icon": overlay.icon, "color": overlay.color}
+                for overlay in self.unit.overlays.values()
+            }
+        }
 
     async def async_select_option(self, option: str) -> None:
         """Put an overlay, or take it off with Auto."""

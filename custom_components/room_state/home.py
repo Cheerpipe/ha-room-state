@@ -26,7 +26,16 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_ICON, CONF_LEVELS, CONF_MINUTES, DOMAIN, SUBENTRY_OVERLAY, SUBENTRY_ROOM
+from .const import (
+    CONF_COLOR,
+    CONF_COLORS,
+    CONF_ICON,
+    CONF_LEVELS,
+    CONF_MINUTES,
+    DOMAIN,
+    SUBENTRY_OVERLAY,
+    SUBENTRY_ROOM,
+)
 from .engine.light import (
     Daylight,
     FilterState,
@@ -40,7 +49,7 @@ from .engine.light import (
 from .engine.moment import Decision, Moment, MomentTracker, TrackerState, decide
 from .engine.overlay import ActiveOverlay, Overlay, Source, inherited, pinned_moments
 from .engine.sun import SunPosition, sun_position
-from .settings import Settings, read_settings
+from .settings import Settings, colors_in_use, read_color, read_settings
 
 UPDATE_INTERVAL = timedelta(minutes=1)
 SAVE_DELAY = 10
@@ -60,6 +69,7 @@ class Unit:
         name: str,
         settings: Settings,
         overlays: Iterable[Overlay],
+        colors: Mapping[Moment, str],
         stored: dict[str, Any] | None,
         home: Unit | None = None,
     ) -> None:
@@ -80,7 +90,8 @@ class Unit:
             for sensor in settings.sensors
         }
         self.overlays = {
-            overlay.id: overlay for overlay in (*overlays, *pinned_moments(settings.moments))
+            overlay.id: overlay
+            for overlay in (*overlays, *pinned_moments(settings.moments, colors))
         }
         active = ActiveOverlay(**stored["overlay"]) if stored.get("overlay") else None
         self.active = active if active and active.id in self.overlays else None
@@ -92,6 +103,11 @@ class Unit:
     def moment(self) -> Moment | None:
         """Current time of day."""
         return self.tracker.moment
+
+    @property
+    def corrected(self) -> bool:
+        """Whether a person overruled the time of day."""
+        return bool(self.tracker.state and self.tracker.state.corrected_from)
 
     @property
     def overlay(self) -> Overlay | None:
@@ -156,8 +172,8 @@ class Home:
         self._saved_at = 0.0
         self._cancel_expiry: CALLBACK_TYPE | None = None
         self._store = _store(hass, entry.entry_id)
-        self._configured = self._read_configuration()
-        self._names = self._read_names()
+        self._configured: dict[str, Mapping[str, Any]] = {}
+        self._names: list[Any] = []
 
     @property
     def units(self) -> list[Unit]:
@@ -167,6 +183,9 @@ class Home:
     async def async_start(self) -> None:
         """Restore the units, work them out once and keep them up to date."""
         stored = await self._store.async_load() or {}
+        # Read along with the units, or a change made meanwhile would be missed.
+        self._configured = self._read_configuration()
+        self._names = self._read_names()
         options = self.entry.options
         overlays = [
             Overlay(
@@ -174,14 +193,21 @@ class Home:
                 subentry.title,
                 subentry.data.get(CONF_ICON),
                 subentry.data.get(CONF_MINUTES),
+                read_color(subentry.data.get(CONF_COLOR)),
             )
             for subentry in self.entry.get_subentries_of_type(SUBENTRY_OVERLAY)
         ]
+        colors = {
+            moment: color
+            for moment, rgb in colors_in_use(options).items()
+            if (color := read_color(rgb))
+        }
         self.unit = Unit(
             self.entry.entry_id,
             self.entry.title,
             read_settings(options),
             overlays,
+            colors,
             stored.get(self.entry.entry_id),
         )
         for subentry in self.entry.get_subentries_of_type(SUBENTRY_ROOM):
@@ -190,6 +216,7 @@ class Home:
                 subentry.title,
                 read_settings(subentry.data, options),
                 overlays,
+                colors,
                 stored.get(subentry.subentry_id),
                 self.unit,
             )
@@ -350,9 +377,13 @@ class Home:
         }
 
     def _read_configuration(self) -> dict[str, Mapping[str, Any]]:
-        """Return the raw configuration of each unit, as it is now."""
+        """Return the raw configuration of each unit, as it is now.
+
+        Colors are left out: they have no say in the time of day.
+        """
+        options = {key: val for key, val in self.entry.options.items() if key != CONF_COLORS}
         return {
-            self.entry.entry_id: self.entry.options,
+            self.entry.entry_id: options,
             **{
                 subentry.subentry_id: subentry.data
                 for subentry in self.entry.get_subentries_of_type(SUBENTRY_ROOM)
@@ -360,9 +391,10 @@ class Home:
         }
 
     def _read_names(self) -> list[Any]:
-        """Return the names in use, and what the overlays are like."""
+        """Return the names in use, the colors and what the overlays are like."""
         return [
             self.entry.title,
+            colors_in_use(self.entry.options),
             *((sub.subentry_id, sub.title) for sub in self.entry.subentries.values()),
             *(dict(sub.data) for sub in self.entry.get_subentries_of_type(SUBENTRY_OVERLAY)),
         ]

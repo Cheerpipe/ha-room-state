@@ -16,3 +16,6 @@ htmlcov/
 .DS_Store
 ._*
 *.icloud
+
+# Node
+node_modules/

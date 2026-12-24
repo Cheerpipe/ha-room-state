@@ -10,7 +10,9 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, PLATFORMS, SUBENTRY_ROOM
+from .config_flow import default_color
+from .const import CONF_COLOR, CONF_ICON, DOMAIN, PLATFORMS, SUBENTRY_OVERLAY, SUBENTRY_ROOM
+from .frontend import async_setup_frontend
 from .home import Home, RoomStateConfigEntry, async_remove_store
 from .services import async_setup_services
 
@@ -18,8 +20,24 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions."""
+    """Register the actions and the dashboard cards."""
     async_setup_services(hass)
+    await async_setup_frontend(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: RoomStateConfigEntry) -> bool:
+    """Bring a home made by an older version up to date."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        for overlay in list(entry.get_subentries_of_type(SUBENTRY_OVERLAY)):
+            color = default_color(overlay.data.get(CONF_ICON))
+            if color and CONF_COLOR not in overlay.data:
+                hass.config_entries.async_update_subentry(
+                    entry, overlay, data={**overlay.data, CONF_COLOR: color}
+                )
+        hass.config_entries.async_update_entry(entry, minor_version=2)
     return True
 
 
@@ -28,10 +46,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: RoomStateConfigEntry) ->
     home = Home(hass, entry)
     await home.async_start()
     entry.runtime_data = home
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     new_devices = _register_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _place_devices(hass, new_devices)
-    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     return True
 
 

@@ -57,6 +57,8 @@ Copia `custom_components/room_state` a la carpeta `custom_components` de tu conf
 
 Un overlay es un modo que se pone por encima del momento, uno a la vez. Vienen creados Sueño, Ausente, Manual y Siempre activo. Puedes cambiarlos, borrarlos o crear otros con **Agregar overlay**. También puedes fijar un momento a mano.
 
+Cada overlay tiene ícono y color. Los colores de Amanecer, Día, Ocaso y Noche están en los ajustes del Hogar y valen para todas las habitaciones. Las [tarjetas](docs/cards.es.md) los usan. Otras pueden leerlos en el atributo `appearance` de **Overlay**.
+
 | Acción | Qué hace |
 |---|---|
 | `room_state.set_overlay` | Pone un overlay, con un término opcional: `duration` o `until_next_moment` |
@@ -72,6 +74,15 @@ actions:
       overlay: Sueño
       duration: "08:00:00"
 ```
+
+## Tarjetas
+
+La integración trae dos tarjetas para tus tableros, con editor visual y compatibles con UIX. No hay nada más que instalar.
+
+- **Room State: control** cambia el overlay y el momento del día, con botones o como un disco.
+- **Room State: historial** muestra cuándo cambió de estado una habitación y con qué luz, como barra, sobre un fondo de colores o como registro.
+
+Mira [todas sus opciones](docs/cards.es.md).
 
 ## Licencia
 

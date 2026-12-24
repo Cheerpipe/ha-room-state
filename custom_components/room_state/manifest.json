@@ -5,6 +5,7 @@
   "categories": ["helpers.calculate_value"],
   "codeowners": ["@Cheerpipe"],
   "config_flow": true,
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/Cheerpipe/ha-room-state",
   "integration_type": "service",
   "iot_class": "calculated",
@@ -12,5 +13,5 @@
   "loggers": ["custom_components.room_state"],
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.0.2"
+  "version": "0.0.3"
 }

@@ -1,11 +1,13 @@
 """The home and its rooms inside Home Assistant."""
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers.storage import Store
 import pytest
 from pytest_homeassistant.common import async_fire_time_changed
 
@@ -274,6 +276,28 @@ async def test_adding_and_removing_a_room(hass, freezer, light):
     await hass.async_block_till_done()
     assert hass.states.get("sensor.bath_moment") is None
     assert set(entry.runtime_data.rooms) == {"room_kitchen"}
+
+
+async def test_adding_a_room_while_the_home_reloads(hass, light, caplog):
+    light(1, 1)
+    entry = await setup_home(hass)
+    load = Store.async_load
+
+    async def load_meanwhile(store):
+        hass.config_entries.async_add_subentry(entry, room("bath", "Bath"))
+        return await load(store)
+
+    with patch.object(Store, "async_load", load_meanwhile):
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert hass.states.get("sensor.bath_moment")
+
+    hass.config_entries.async_add_subentry(entry, room("cave", "Cave"))
+    await hass.async_block_till_done()
+    assert set(entry.runtime_data.rooms) == {"room_bath", "room_cave"}
+    assert hass.states.get("sensor.bath_moment")
+    assert hass.states.get("sensor.cave_moment")
+    assert "exception was never retrieved" not in caplog.text
 
 
 async def test_renamed_home(hass, light):

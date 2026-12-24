@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from .const import (
     CONF_ADVANCED,
+    CONF_COLORS,
     CONF_COMBINE,
     CONF_CONFIRM_MINUTES,
     CONF_DAWN,
@@ -25,6 +26,13 @@ from .engine.moment import CONFIRM_SECONDS, Moment, RoomRules, RuleError, SunLim
 
 _SHARED = (CONF_SUN_HIGH, CONF_SUN_NIGHT_MAX, CONF_SUN_LOW, CONF_CONFIRM_MINUTES)
 _LIMITS = SunLimits()
+
+DEFAULT_COLORS = {
+    Moment.DAWN: [244, 162, 89],
+    Moment.DAY: [253, 219, 74],
+    Moment.DUSK: [217, 96, 63],
+    Moment.NIGHT: [61, 79, 159],
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +60,19 @@ class Settings:
         """Moments in use, in the order they happen."""
         enabled = {Moment.DAWN: self.rules.dawn, Moment.DUSK: self.rules.dusk}
         return [moment for moment in Moment if enabled.get(moment, True)]
+
+
+def read_color(rgb: Sequence[int] | None) -> str | None:
+    """Return a color as cards take it, #rrggbb."""
+    return "#{:02x}{:02x}{:02x}".format(*rgb) if rgb else None
+
+
+def colors_in_use(home: Mapping[str, Any]) -> dict[Moment, list[int]]:
+    """Return the color of each moment. All of the rooms share them."""
+    return {
+        **DEFAULT_COLORS,
+        **{Moment(key): rgb for key, rgb in home.get(CONF_COLORS, {}).items()},
+    }
 
 
 def levels_in_use(data: Mapping[str, Any]) -> dict[Moment, float | None]:

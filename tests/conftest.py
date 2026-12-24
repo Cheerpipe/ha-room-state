@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from types import MappingProxyType
+from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
@@ -21,6 +22,7 @@ HOME = {
     "dawn": True,
     "dusk": True,
     "levels": {},
+    "colors": {},
     "advanced": {"combine": "median"},
 }
 ROOM = {
@@ -38,6 +40,18 @@ OVERLAYS = {"Sleep": {"icon": "mdi:sleep"}, "Away": {}, "Waking": {"minutes": 30
 @pytest.fixture(autouse=True)
 def _custom_integrations(enable_custom_integrations: None) -> None:
     """Let Home Assistant load the integration."""
+
+
+@pytest.fixture(autouse=True)
+def extra_js(hass: HomeAssistant) -> Generator[list[str]]:
+    """URLs added to every page; stands in for the frontend, which needs its build."""
+    hass.config.components.add("frontend")
+    urls: list[str] = []
+    with patch(
+        "custom_components.room_state.frontend.add_extra_js_url",
+        side_effect=lambda _hass, url: urls.append(url),
+    ):
+        yield urls
 
 
 @pytest.fixture(autouse=True)

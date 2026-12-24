@@ -79,6 +79,11 @@ class MomentSensor(UnitEntity, SensorEntity):
         """Return the time of day."""
         return self.unit.moment
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell whether a person overruled it."""
+        return {"corrected": self.unit.corrected}
+
 
 class ReasonSensor(UnitEntity, SensorEntity):
     """The rule that settles the time of day right now."""
@@ -105,6 +110,7 @@ class DaylightSensor(UnitEntity, SensorEntity):
     _attr_native_unit_of_measurement = LIGHT_LUX
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 0
+    _unrecorded_attributes = frozenset({"sensors"})
 
     def __init__(self, unit: Unit) -> None:
         """Initialize."""
@@ -115,3 +121,8 @@ class DaylightSensor(UnitEntity, SensorEntity):
         """Return the light, None if no sensor can tell."""
         lux = self.unit.daylight.lux
         return None if lux is None else round(lux, 1)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Tell where the light is measured, so that cards can show what was left out."""
+        return {"sensors": list(self.unit.settings.sensors)}

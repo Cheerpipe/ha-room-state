@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -33,6 +33,9 @@ class Overlay:
     minutes: float | None = None
     """How long it lasts unless told otherwise, None for as long as it takes."""
 
+    color: str | None = None
+    """How cards paint it, as #rrggbb. None leaves it to the card."""
+
 
 @dataclass(frozen=True, slots=True)
 class ActiveOverlay:
@@ -49,9 +52,9 @@ class ActiveOverlay:
         return self.until_next_moment and moment_changed
 
 
-def pinned_moments(moments: Iterable[Moment]) -> list[Overlay]:
+def pinned_moments(moments: Iterable[Moment], colors: Mapping[Moment, str]) -> list[Overlay]:
     """Return the overlays that hold a moment by hand."""
-    return [Overlay(moment.value, moment.value) for moment in moments]
+    return [Overlay(moment.value, moment.value, color=colors.get(moment)) for moment in moments]
 
 
 def inherited(overlay: Overlay, own: dict[str, Overlay]) -> Overlay:

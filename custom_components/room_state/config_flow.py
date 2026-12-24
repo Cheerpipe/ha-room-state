@@ -31,6 +31,7 @@ from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.helpers.selector import (
     AreaSelector,
     BooleanSelector,
+    ColorRGBSelector,
     EntitySelector,
     EntitySelectorConfig,
     IconSelector,
@@ -47,6 +48,8 @@ import probatio
 
 from .const import (
     CONF_ADVANCED,
+    CONF_COLOR,
+    CONF_COLORS,
     CONF_COMBINE,
     CONF_CONFIRM_MINUTES,
     CONF_DAWN,
@@ -72,14 +75,14 @@ from .engine.moment import CONFIRM_SECONDS, Moment, RuleError, SunLimits
 from .engine.overlay import AUTO
 from .engine.suggest import Need, SuggestError
 from .history import Suggestion, async_suggest
-from .settings import levels_in_use, read_settings
+from .settings import colors_in_use, levels_in_use, read_settings
 
 CONF_AREA = "area"
-DEFAULT_OVERLAYS = {
-    "sleep": "mdi:sleep",
-    "away": "mdi:home-export-outline",
-    "manual": "mdi:hand-back-right-outline",
-    "always_on": "mdi:infinity",
+DEFAULT_OVERLAYS: dict[str, dict[str, Any]] = {
+    "sleep": {CONF_ICON: "mdi:sleep", CONF_COLOR: [106, 75, 176]},
+    "away": {CONF_ICON: "mdi:home-export-outline", CONF_COLOR: [92, 102, 112]},
+    "manual": {CONF_ICON: "mdi:hand-back-right-outline", CONF_COLOR: [0, 121, 107]},
+    "always_on": {CONF_ICON: "mdi:infinity", CONF_COLOR: [168, 74, 0]},
 }
 RESERVED_NAMES = {AUTO, STATE_UNAVAILABLE, STATE_UNKNOWN, *(moment.value for moment in Moment)}
 MAX_NAME_LENGTH = 50
@@ -136,6 +139,12 @@ HOME_SCHEMA = probatio.Schema(
     {
         probatio.Optional(CONF_LIGHT_SENSORS, default=list): LIGHT_SENSORS,
         **MOMENTS,
+        probatio.Required(CONF_COLORS): section(
+            probatio.Schema(
+                {probatio.Optional(moment.value): ColorRGBSelector() for moment in Moment}
+            ),
+            {"collapsed": True},
+        ),
         probatio.Required(CONF_ADVANCED): section(
             probatio.Schema(
                 {
@@ -170,6 +179,7 @@ OVERLAY_SCHEMA = probatio.Schema(
     {
         probatio.Required(CONF_NAME): TextSelector(),
         probatio.Optional(CONF_ICON): IconSelector(),
+        probatio.Optional(CONF_COLOR): ColorRGBSelector(),
         probatio.Optional(CONF_MINUTES): _number(1, 10080, UnitOfTime.MINUTES, 1),
     }
 )
@@ -257,6 +267,7 @@ class SuggestingFlow[ResultT: FlowResult](FlowHandler[Any, ResultT]):
 class RoomStateConfigFlow(SuggestingFlow[ConfigFlowResult], ConfigFlow, domain=DOMAIN):
     """Create the home."""
 
+    MINOR_VERSION = 2
     _name: str
 
     @staticmethod
@@ -287,6 +298,7 @@ class RoomStateConfigFlow(SuggestingFlow[ConfigFlowResult], ConfigFlow, domain=D
         )
         suggested = user_input or {
             CONF_NAME: self.hass.config.location_name,
+            CONF_COLORS: colors_in_use({}),
             CONF_ADVANCED: DEFAULT_ADVANCED,
         }
         return self.async_show_form(
@@ -319,7 +331,12 @@ class HomeOptionsFlow(SuggestingFlow[ConfigFlowResult], OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                HOME_SCHEMA, user_input or self.config_entry.options
+                HOME_SCHEMA,
+                user_input
+                or {
+                    **self.config_entry.options,
+                    CONF_COLORS: colors_in_use(self.config_entry.options),
+                },
             ),
             errors=errors,
         )
@@ -465,18 +482,25 @@ class OverlaySubentryFlow(ConfigSubentryFlow):
         return name, data, {}
 
 
+def default_color(icon: str | None) -> list[int] | None:
+    """Return the color of the overlay that comes with this icon, None if none does."""
+    return next(
+        (look[CONF_COLOR] for look in DEFAULT_OVERLAYS.values() if look[CONF_ICON] == icon), None
+    )
+
+
 async def _default_overlays(hass: HomeAssistant) -> list[ConfigSubentryData]:
     """Return the overlays a new home starts with, in the language of the system."""
     texts = await async_get_translations(hass, hass.config.language, "selector", {DOMAIN})
     prefix = f"component.{DOMAIN}.selector.default_overlays.options"
     return [
         ConfigSubentryData(
-            data={CONF_ICON: icon},
+            data=look,
             subentry_type=SUBENTRY_OVERLAY,
             title=texts[f"{prefix}.{key}"],
             unique_id=None,
         )
-        for key, icon in DEFAULT_OVERLAYS.items()
+        for key, look in DEFAULT_OVERLAYS.items()
     ]
 
 

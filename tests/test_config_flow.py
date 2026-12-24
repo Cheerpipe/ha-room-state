@@ -7,7 +7,7 @@ import pytest
 
 from custom_components.room_state.const import DOMAIN
 
-from .conftest import HOME, ROOM, room, setup_home, state
+from .conftest import DAWN, HOME, ROOM, room, setup_home, state
 
 LEVELS = {"dawn": 5, "day": 30, "dusk": 30, "night": 5}
 BAD_LEVELS = [
@@ -30,6 +30,7 @@ async def test_create_home(hass):
     assert (result["title"], result["options"]) == ("House", HOME)
     overlays = result["result"].get_subentries_of_type("overlay")
     assert [item.title for item in overlays] == ["Sueño", "Ausente", "Manual", "Siempre activo"]
+    assert overlays[0].data == {"icon": "mdi:sleep", "color": [106, 75, 176]}
 
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert again["reason"] == "single_instance_allowed"
@@ -134,12 +135,16 @@ async def test_add_overlay(hass):
         result = await subentries.async_configure(flow["flow_id"], {"name": name})
         assert result["errors"] == {"name": error}, name
     result = await subentries.async_configure(
-        flow["flow_id"], {"name": " Film ", "icon": "mdi:movie", "minutes": 120}
+        flow["flow_id"],
+        {"name": " Film ", "icon": "mdi:movie", "color": [255, 0, 16], "minutes": 120},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert (result["title"], result["data"]) == ("Film", {"icon": "mdi:movie", "minutes": 120})
+    assert result["title"] == "Film"
+    assert result["data"] == {"icon": "mdi:movie", "color": [255, 0, 16], "minutes": 120}
     await hass.async_block_till_done()
-    assert "Film" in hass.states.get("select.kitchen_overlay").attributes["options"]
+    attributes = hass.states.get("select.kitchen_overlay").attributes
+    assert "Film" in attributes["options"]
+    assert attributes["appearance"]["Film"] == {"icon": "mdi:movie", "color": "#ff0010"}
 
 
 async def test_rename_overlay_in_use(hass):
@@ -163,3 +168,39 @@ async def test_rename_overlay_in_use(hass):
     hass.config_entries.async_remove_subentry(entry, "overlay_sleep")
     await hass.async_block_till_done()
     assert state(hass, "select.kitchen_overlay") == "auto"
+
+
+async def test_colors_of_the_moments_keep_the_time_of_day(hass, freezer, light):
+    freezer.move_to(DAWN)
+    light(4000, 40)
+    entry = await setup_home(hass, room())
+    look = hass.states.get("select.kitchen_overlay").attributes["appearance"]
+    assert look["day"] == {"icon": None, "color": "#fddb4a"}
+    assert look["Away"] == {"icon": None, "color": None}
+    await hass.services.async_call(
+        "room_state",
+        "correct_moment",
+        {"entity_id": "select.kitchen_overlay", "moment": "dusk"},
+        blocking=True,
+    )
+    options = hass.config_entries.options
+    flow = await options.async_init(entry.entry_id)
+    suggested = {
+        key.schema: key.description["suggested_value"]
+        for name, part in flow["data_schema"].schema.items()
+        if name == "colors"
+        for key in part.schema.schema
+    }
+    assert suggested["day"] == [253, 219, 74]
+    await options.async_configure(flow["flow_id"], {**HOME, "colors": {"day": [1, 2, 3]}})
+    await hass.async_block_till_done()
+    look = hass.states.get("select.kitchen_overlay").attributes["appearance"]
+    assert (look["day"]["color"], look["night"]["color"]) == ("#010203", "#3d4f9f")
+    assert state(hass, "sensor.kitchen_moment") == "dusk"
+
+
+async def test_older_homes_get_the_colors_of_the_overlays_they_came_with(hass):
+    entry = await setup_home(hass, room())
+    assert (entry.version, entry.minor_version) == (1, 2)
+    assert entry.subentries["overlay_sleep"].data["color"] == [106, 75, 176]
+    assert "color" not in entry.subentries["overlay_away"].data

@@ -31,6 +31,13 @@ CONF_SUN_LOW: Final = "sun_low"
 CONF_CONFIRM_MINUTES: Final = "confirm_minutes"
 
 CONF_ICON: Final = "icon"
+CONF_COLOR: Final = "color"
+CONF_COLORS: Final = "colors"
+"""Section with the color of each moment, keyed by moment."""
+
 CONF_MINUTES: Final = "minutes"
 
 MAX_LUX: Final = 200_000
+
+CARDS_URL: Final = "/room_state_cards"
+CARDS_FILE: Final = "room-state-cards.js"

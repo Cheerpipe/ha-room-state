@@ -16,6 +16,16 @@
           "dusk": "When off, it stays day until night starts."
         },
         "sections": {
+          "colors": {
+            "name": "Colors of the moments",
+            "description": "For the cards that show the state of the home and its rooms.",
+            "data": {
+              "dawn": "Dawn",
+              "day": "Day",
+              "dusk": "Dusk",
+              "night": "Night"
+            }
+          },
           "levels": {
             "name": "Light levels",
             "description": "Measured by the outdoor sensors. Leave them empty to go by the sun alone.",
@@ -97,6 +107,16 @@
           "dusk": "When off, it stays day until night starts."
         },
         "sections": {
+          "colors": {
+            "name": "Colors of the moments",
+            "description": "For the cards that show the state of the home and its rooms.",
+            "data": {
+              "dawn": "Dawn",
+              "day": "Day",
+              "dusk": "Dusk",
+              "night": "Night"
+            }
+          },
           "levels": {
             "name": "Light levels",
             "description": "Measured by the outdoor sensors. Leave them empty to go by the sun alone.",
@@ -332,10 +352,12 @@
           "data": {
             "name": "Name",
             "icon": "Icon",
+            "color": "Color",
             "minutes": "Minutes it lasts"
           },
           "data_description": {
             "name": "Automations read this name. If you change it, change it there too.",
+            "color": "For the cards that show this overlay.",
             "minutes": "Leave empty for it to stay until it is taken off."
           }
         },
@@ -345,10 +367,12 @@
           "data": {
             "name": "Name",
             "icon": "Icon",
+            "color": "Color",
             "minutes": "Minutes it lasts"
           },
           "data_description": {
             "name": "Automations read this name. If you change it, change it there too.",
+            "color": "For the cards that show this overlay.",
             "minutes": "Leave empty for it to stay until it is taken off."
           }
         }
@@ -383,6 +407,11 @@
           "day": "Day",
           "dusk": "Dusk",
           "night": "Night"
+        },
+        "state_attributes": {
+          "appearance": {
+            "name": "Appearance"
+          }
         }
       }
     },
@@ -413,7 +442,12 @@
         }
       },
       "daylight": {
-        "name": "Daylight"
+        "name": "Daylight",
+        "state_attributes": {
+          "sensors": {
+            "name": "Light sensors"
+          }
+        }
       },
       "moment": {
         "name": "Moment",
@@ -422,6 +456,11 @@
           "day": "Day",
           "dusk": "Dusk",
           "night": "Night"
+        },
+        "state_attributes": {
+          "corrected": {
+            "name": "Corrected by hand"
+          }
         }
       },
       "reason": {
