@@ -1,0 +1,78 @@
+# Room State para Home Assistant
+
+*[Read in English](README.md)*
+
+> **Estado: primera versión, en prueba.** El diseño está en [docs/design.es.md](docs/design.es.md).
+
+Room State les dice a tus automatizaciones en qué estado está cada habitación: el momento del día, según el sol y tus sensores de luz, o un modo que pongas por encima, como Sueño o Ausente.
+
+- **Un dispositivo por habitación**, más uno para todo el Hogar.
+- **Al quitar un modo vuelve el momento real**, que se sigue calculando por debajo. Las lámparas encendidas no cuentan como luz natural.
+- **Se recupera solo** de reinicios y sensores caídos.
+- **Solo informa el estado.** Lo que ocurre en cada estado queda en tus automatizaciones.
+
+## Instalación
+
+Necesitas Home Assistant 2026.12 o posterior.
+
+### HACS (recomendado)
+
+1. En HACS, abre **⋮ → Repositorios personalizados**.
+2. Añade `https://github.com/Cheerpipe/ha-room-state` con el tipo **Integración**.
+3. Instala **Room State** y reinicia Home Assistant.
+
+### Manual
+
+Copia `custom_components/room_state` a la carpeta `custom_components` de tu configuración y reinicia.
+
+## Configuración
+
+1. En **Ajustes → Dispositivos y servicios → Añadir integración**, elige **Room State** y configura el Hogar.
+2. Elige **Agregar habitación** para cada habitación.
+
+## Ajustes
+
+| Ajuste | Qué hace |
+|---|---|
+| **Sensores de luz exteriores** | Opcional. Los usan el Hogar y las habitaciones sin sensor. En las demás ayudan a distinguir la luz natural de las lámparas |
+| **Sensores de luz** | Opcional, uno o más por habitación |
+| **Lámparas que iluminan los sensores** | Se descuenta su luz, que cada habitación mide por su cuenta |
+| **Usar Amanecer / Usar Ocaso** | Desactiva los momentos que no necesites |
+| **Niveles de luz** | Dónde empieza cada momento, en lux. Déjalos todos vacíos para usar solo el sol |
+| **Sugerirlos con el historial** | Calcula los niveles con los últimos días de los sensores y te muestra a qué hora habría empezado cada momento. Necesita al menos 3 días de historial |
+| **Seguir el overlay del Hogar** | En Avanzado. Muestra el overlay del Hogar mientras la habitación no tenga uno |
+
+## Entidades
+
+| Entidad | Qué dice |
+|---|---|
+| **Estado** | El overlay de la habitación. Si no tiene, el del Hogar. Si tampoco hay, el momento. **Es la que deben usar tus automatizaciones** |
+| **Overlay** | El modo puesto por encima, o Auto si no hay |
+| **Momento** | `dawn` (amanecer), `day` (día), `dusk` (ocaso) o `night` (noche) |
+| **Nivel de Amanecer, Día, Ocaso y Noche** | Los niveles de luz, para ajustarlos sin abrir la configuración |
+| **Luz natural** | La luz de la habitación sin sus lámparas |
+| **Motivo** | La regla que decidió el momento |
+
+## Overlays
+
+Un overlay es un modo que se pone por encima del momento, uno a la vez. Vienen creados Sueño, Ausente, Manual y Siempre activo. Puedes cambiarlos, borrarlos o crear otros con **Agregar overlay**. También puedes fijar un momento a mano.
+
+| Acción | Qué hace |
+|---|---|
+| `room_state.set_overlay` | Pone un overlay, con un término opcional: `duration` o `until_next_moment` |
+| `room_state.clear_overlay` | Lo quita. Con `only`, solo si es ese |
+| `room_state.correct_moment` | Arregla un momento equivocado |
+
+```yaml
+actions:
+  - action: room_state.set_overlay
+    target:
+      area_id: dormitorio
+    data:
+      overlay: Sueño
+      duration: "08:00:00"
+```
+
+## Licencia
+
+[MIT](LICENSE)

@@ -1,0 +1,540 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home",
+        "description": "Set up the home first. You add the rooms afterwards.",
+        "data": {
+          "light_sensors": "Outdoor light sensors",
+          "dawn": "Use dawn",
+          "dusk": "Use dusk",
+          "name": "Name"
+        },
+        "data_description": {
+          "light_sensors": "Leave empty if you have none. The home then goes by the sun alone. They also help to tell daylight from lamps in every room.",
+          "dawn": "When off, it stays night until day starts.",
+          "dusk": "When off, it stays day until night starts."
+        },
+        "sections": {
+          "levels": {
+            "name": "Light levels",
+            "description": "Measured by the outdoor sensors. Leave them empty to go by the sun alone.",
+            "data": {
+              "suggest": "Suggest them from the history",
+              "dawn": "Dawn",
+              "day": "Day",
+              "dusk": "Dusk",
+              "night": "Night"
+            },
+            "data_description": {
+              "suggest": "Works them out from the last days of these sensors, in place of the ones below. You can review them before saving.",
+              "dawn": "In the morning, dawn starts at this level.",
+              "day": "In the morning, day starts at this level.",
+              "dusk": "In the afternoon, dusk starts below this level.",
+              "night": "In the afternoon, night starts below this level."
+            }
+          },
+          "advanced": {
+            "name": "Advanced",
+            "description": "They only stop clear errors: between them, the light of each room decides. In degrees above the horizon, lowered on days when the sun stays low.",
+            "data": {
+              "combine": "With several sensors, use",
+              "sun_high": "Always day from this sun height",
+              "sun_night_max": "No night above this sun height",
+              "sun_low": "Always night below this sun height",
+              "confirm_minutes": "Minutes a change must last"
+            },
+            "data_description": {
+              "combine": "How several readings become one.",
+              "sun_high": "Even with the curtains closed.",
+              "sun_night_max": "However dark it is.",
+              "sun_low": "However bright it is.",
+              "confirm_minutes": "Ignores passing clouds and other short changes."
+            }
+          }
+        }
+      },
+      "levels": {
+        "title": "Suggested levels",
+        "description": "With these levels, on the last days each moment would have started around these times (earliest - latest):\n\n{times}\n\nYou can change them before saving. A higher level makes day start later and night earlier.",
+        "data": {
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
+        },
+        "data_description": {
+          "dawn": "In the morning, dawn starts at this level.",
+          "day": "In the morning, day starts at this level.",
+          "dusk": "In the afternoon, dusk starts below this level.",
+          "night": "In the afternoon, night starts below this level."
+        }
+      }
+    },
+    "error": {
+      "levels_incomplete": "Set the light level of every moment in use, or leave them all empty.",
+      "level_negative": "Light levels cannot be negative.",
+      "dawn_not_below_day": "Dawn must start with less light than day.",
+      "dusk_not_above_night": "Dusk must start with more light than night.",
+      "sun_limits_order": "The sun heights must be in order: always night, no night above, always day.",
+      "not_enough_history": "There is not enough history to suggest levels. It takes at least 3 days of the light sensors, mornings and afternoons. Choose No for now.",
+      "light_not_clear": "The light sensors read about the same by day and at dusk, so there is nothing to suggest. Check the sensors and the lamps."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home",
+        "description": "Settings of the home and defaults for its rooms.",
+        "data": {
+          "light_sensors": "Outdoor light sensors",
+          "dawn": "Use dawn",
+          "dusk": "Use dusk"
+        },
+        "data_description": {
+          "light_sensors": "Leave empty if you have none. The home then goes by the sun alone. They also help to tell daylight from lamps in every room.",
+          "dawn": "When off, it stays night until day starts.",
+          "dusk": "When off, it stays day until night starts."
+        },
+        "sections": {
+          "levels": {
+            "name": "Light levels",
+            "description": "Measured by the outdoor sensors. Leave them empty to go by the sun alone.",
+            "data": {
+              "suggest": "Suggest them from the history",
+              "dawn": "Dawn",
+              "day": "Day",
+              "dusk": "Dusk",
+              "night": "Night"
+            },
+            "data_description": {
+              "suggest": "Works them out from the last days of these sensors, in place of the ones below. You can review them before saving.",
+              "dawn": "In the morning, dawn starts at this level.",
+              "day": "In the morning, day starts at this level.",
+              "dusk": "In the afternoon, dusk starts below this level.",
+              "night": "In the afternoon, night starts below this level."
+            }
+          },
+          "advanced": {
+            "name": "Advanced",
+            "description": "They only stop clear errors: between them, the light of each room decides. In degrees above the horizon, lowered on days when the sun stays low.",
+            "data": {
+              "combine": "With several sensors, use",
+              "sun_high": "Always day from this sun height",
+              "sun_night_max": "No night above this sun height",
+              "sun_low": "Always night below this sun height",
+              "confirm_minutes": "Minutes a change must last"
+            },
+            "data_description": {
+              "combine": "How several readings become one.",
+              "sun_high": "Even with the curtains closed.",
+              "sun_night_max": "However dark it is.",
+              "sun_low": "However bright it is.",
+              "confirm_minutes": "Ignores passing clouds and other short changes."
+            }
+          }
+        }
+      },
+      "levels": {
+        "title": "Suggested levels",
+        "description": "With these levels, on the last days each moment would have started around these times (earliest - latest):\n\n{times}\n\nYou can change them before saving. A higher level makes day start later and night earlier.",
+        "data": {
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
+        },
+        "data_description": {
+          "dawn": "In the morning, dawn starts at this level.",
+          "day": "In the morning, day starts at this level.",
+          "dusk": "In the afternoon, dusk starts below this level.",
+          "night": "In the afternoon, night starts below this level."
+        }
+      }
+    },
+    "error": {
+      "levels_incomplete": "Set the light level of every moment in use, or leave them all empty.",
+      "level_negative": "Light levels cannot be negative.",
+      "dawn_not_below_day": "Dawn must start with less light than day.",
+      "dusk_not_above_night": "Dusk must start with more light than night.",
+      "sun_limits_order": "The sun heights must be in order: always night, no night above, always day.",
+      "not_enough_history": "There is not enough history to suggest levels. It takes at least 3 days of the light sensors, mornings and afternoons. Choose No for now.",
+      "light_not_clear": "The light sensors read about the same by day and at dusk, so there is nothing to suggest. Check the sensors and the lamps.",
+      "clashes_with_room": "These sun heights clash with the ones a room sets on its own."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit room"
+      },
+      "step": {
+        "user": {
+          "title": "Add room",
+          "description": "Each room belongs to an area.",
+          "data": {
+            "area": "Area"
+          }
+        },
+        "settings": {
+          "title": "{room}",
+          "description": "The lights and light sensors of the area are already filled in. Remove the ones that do not apply.",
+          "data": {
+            "light_sensors": "Light sensors",
+            "dawn": "Use dawn",
+            "dusk": "Use dusk",
+            "lamps": "Lamps that light up the sensors"
+          },
+          "data_description": {
+            "light_sensors": "Leave empty to use the outdoor sensors.",
+            "dawn": "When off, it stays night until day starts.",
+            "dusk": "When off, it stays day until night starts.",
+            "lamps": "Their light is left out. A lamp that does not reach the sensors makes no difference."
+          },
+          "sections": {
+            "levels": {
+              "name": "Light levels",
+              "description": "Measured by the sensors of this room, or by the outdoor ones if it has none. Leave them empty to go by the sun alone.",
+              "data": {
+                "suggest": "Suggest them from the history",
+                "dawn": "Dawn",
+                "day": "Day",
+                "dusk": "Dusk",
+                "night": "Night"
+              },
+              "data_description": {
+                "suggest": "Works them out from the last days of these sensors, in place of the ones below. You can review them before saving.",
+                "dawn": "In the morning, dawn starts at this level.",
+                "day": "In the morning, day starts at this level.",
+                "dusk": "In the afternoon, dusk starts below this level.",
+                "night": "In the afternoon, night starts below this level."
+              }
+            },
+            "advanced": {
+              "name": "Advanced",
+              "description": "Leave the sun heights and the minutes empty to use those of the home.",
+              "data": {
+                "inherit_home": "Follow the overlay of the home",
+                "combine": "With several sensors, use",
+                "sun_high": "Always day from this sun height",
+                "sun_night_max": "No night above this sun height",
+                "sun_low": "Always night below this sun height",
+                "confirm_minutes": "Minutes a change must last"
+              },
+              "data_description": {
+                "inherit_home": "Shows it while the room has none of its own.",
+                "combine": "How several readings become one.",
+                "sun_high": "Even with the curtains closed.",
+                "sun_night_max": "However dark it is.",
+                "sun_low": "However bright it is.",
+                "confirm_minutes": "Ignores passing clouds and other short changes."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "{room}",
+          "description": "Changing these settings works out the moment afresh.",
+          "data": {
+            "light_sensors": "Light sensors",
+            "dawn": "Use dawn",
+            "dusk": "Use dusk",
+            "lamps": "Lamps that light up the sensors"
+          },
+          "data_description": {
+            "light_sensors": "Leave empty to use the outdoor sensors.",
+            "dawn": "When off, it stays night until day starts.",
+            "dusk": "When off, it stays day until night starts.",
+            "lamps": "Their light is left out. A lamp that does not reach the sensors makes no difference."
+          },
+          "sections": {
+            "levels": {
+              "name": "Light levels",
+              "description": "Measured by the sensors of this room, or by the outdoor ones if it has none. Leave them empty to go by the sun alone.",
+              "data": {
+                "suggest": "Suggest them from the history",
+                "dawn": "Dawn",
+                "day": "Day",
+                "dusk": "Dusk",
+                "night": "Night"
+              },
+              "data_description": {
+                "suggest": "Works them out from the last days of these sensors, in place of the ones below. You can review them before saving.",
+                "dawn": "In the morning, dawn starts at this level.",
+                "day": "In the morning, day starts at this level.",
+                "dusk": "In the afternoon, dusk starts below this level.",
+                "night": "In the afternoon, night starts below this level."
+              }
+            },
+            "advanced": {
+              "name": "Advanced",
+              "description": "Leave the sun heights and the minutes empty to use those of the home.",
+              "data": {
+                "inherit_home": "Follow the overlay of the home",
+                "combine": "With several sensors, use",
+                "sun_high": "Always day from this sun height",
+                "sun_night_max": "No night above this sun height",
+                "sun_low": "Always night below this sun height",
+                "confirm_minutes": "Minutes a change must last"
+              },
+              "data_description": {
+                "inherit_home": "Shows it while the room has none of its own.",
+                "combine": "How several readings become one.",
+                "sun_high": "Even with the curtains closed.",
+                "sun_night_max": "However dark it is.",
+                "sun_low": "However bright it is.",
+                "confirm_minutes": "Ignores passing clouds and other short changes."
+              }
+            }
+          }
+        },
+        "levels": {
+          "title": "Suggested levels",
+          "description": "With these levels, on the last days each moment would have started around these times (earliest - latest):\n\n{times}\n\nYou can change them before saving. A higher level makes day start later and night earlier.",
+          "data": {
+            "dawn": "Dawn",
+            "day": "Day",
+            "dusk": "Dusk",
+            "night": "Night"
+          },
+          "data_description": {
+            "dawn": "In the morning, dawn starts at this level.",
+            "day": "In the morning, day starts at this level.",
+            "dusk": "In the afternoon, dusk starts below this level.",
+            "night": "In the afternoon, night starts below this level."
+          }
+        }
+      },
+      "error": {
+        "levels_incomplete": "Set the light level of every moment in use, or leave them all empty.",
+        "level_negative": "Light levels cannot be negative.",
+        "dawn_not_below_day": "Dawn must start with less light than day.",
+        "dusk_not_above_night": "Dusk must start with more light than night.",
+        "sun_limits_order": "The sun heights must be in order: always night, no night above, always day.",
+        "not_enough_history": "There is not enough history to suggest levels. It takes at least 3 days of the light sensors, mornings and afternoons. Choose No for now.",
+        "light_not_clear": "The light sensors read about the same by day and at dusk, so there is nothing to suggest. Check the sensors and the lamps.",
+        "already_configured": "This area already has a room.",
+        "unknown_area": "This area no longer exists."
+      }
+    },
+    "overlay": {
+      "entry_type": "Overlay",
+      "initiate_flow": {
+        "user": "Add overlay",
+        "reconfigure": "Edit overlay"
+      },
+      "step": {
+        "user": {
+          "title": "Add overlay",
+          "description": "A mode that is put on top of the moment, by hand or from an automation. The home and every room can use it.",
+          "data": {
+            "name": "Name",
+            "icon": "Icon",
+            "minutes": "Minutes it lasts"
+          },
+          "data_description": {
+            "name": "Automations read this name. If you change it, change it there too.",
+            "minutes": "Leave empty for it to stay until it is taken off."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit overlay",
+          "description": "A mode that is put on top of the moment, by hand or from an automation. The home and every room can use it.",
+          "data": {
+            "name": "Name",
+            "icon": "Icon",
+            "minutes": "Minutes it lasts"
+          },
+          "data_description": {
+            "name": "Automations read this name. If you change it, change it there too.",
+            "minutes": "Leave empty for it to stay until it is taken off."
+          }
+        }
+      },
+      "error": {
+        "name_not_allowed": "This name is reserved or too long. Choose another one.",
+        "name_taken": "Another overlay already has this name."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "level_dawn": {
+        "name": "Dawn level"
+      },
+      "level_day": {
+        "name": "Day level"
+      },
+      "level_dusk": {
+        "name": "Dusk level"
+      },
+      "level_night": {
+        "name": "Night level"
+      }
+    },
+    "select": {
+      "overlay": {
+        "name": "Overlay",
+        "state": {
+          "auto": "Auto",
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
+        }
+      }
+    },
+    "sensor": {
+      "state": {
+        "name": "State",
+        "state": {
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
+        },
+        "state_attributes": {
+          "source": {
+            "name": "Comes from",
+            "state": {
+              "room": "The room",
+              "home": "The home",
+              "moment": "The moment"
+            }
+          },
+          "until": {
+            "name": "Until"
+          },
+          "until_next_moment": {
+            "name": "Until the next moment"
+          }
+        }
+      },
+      "daylight": {
+        "name": "Daylight"
+      },
+      "moment": {
+        "name": "Moment",
+        "state": {
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
+        }
+      },
+      "reason": {
+        "name": "Reason",
+        "state": {
+          "sun_high": "Sun high",
+          "sun_low": "Sun low",
+          "sun_too_high_for_night": "Sun too high for night",
+          "room_light": "Light in the room",
+          "estimated_light": "Estimated light",
+          "exterior_light": "Light outdoors",
+          "sun_only": "Sun only"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "levels_incomplete": {
+      "message": "Set the light level of every moment in use, or leave them all empty."
+    },
+    "level_negative": {
+      "message": "Light levels cannot be negative."
+    },
+    "dawn_not_below_day": {
+      "message": "Dawn must start with less light than day."
+    },
+    "dusk_not_above_night": {
+      "message": "Dusk must start with more light than night."
+    },
+    "sun_limits_order": {
+      "message": "The sun heights must be in order: always night, no night above, always day."
+    },
+    "two_ends": {
+      "message": "Choose either a duration or the next moment as the end, not both."
+    },
+    "unknown_overlay": {
+      "message": "{unit} has no overlay called {overlay}. It can use: {options}."
+    },
+    "moment_not_used": {
+      "message": "{unit} does not use the moment {moment}."
+    }
+  },
+  "services": {
+    "set_overlay": {
+      "name": "Set overlay",
+      "description": "Puts an overlay on the home or on a room, in place of the one it had.",
+      "fields": {
+        "overlay": {
+          "name": "Overlay",
+          "description": "Its name, or a moment to pin: dawn, day, dusk or night."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "When empty, it lasts what the overlay is set to. With 0 it stays until it is taken off."
+        },
+        "until_next_moment": {
+          "name": "Until the next moment",
+          "description": "Takes it off when the moment of that room changes."
+        }
+      }
+    },
+    "clear_overlay": {
+      "name": "Clear overlay",
+      "description": "Takes the overlay off, so that the moment shows again.",
+      "fields": {
+        "only": {
+          "name": "Only if it is",
+          "description": "Leaves any other overlay in place."
+        }
+      }
+    },
+    "correct_moment": {
+      "name": "Correct moment",
+      "description": "Fixes a wrong moment. It holds until the light or the sun lead to a different one than now.",
+      "fields": {
+        "moment": {
+          "name": "Moment",
+          "description": "The right moment."
+        }
+      }
+    }
+  },
+  "selector": {
+    "combine": {
+      "options": {
+        "median": "The median",
+        "max": "The highest",
+        "min": "The lowest"
+      }
+    },
+    "default_overlays": {
+      "options": {
+        "sleep": "Sleep",
+        "away": "Away",
+        "manual": "Manual",
+        "always_on": "Always on"
+      }
+    },
+    "moment": {
+      "options": {
+        "dawn": "Dawn",
+        "day": "Day",
+        "dusk": "Dusk",
+        "night": "Night"
+      }
+    },
+    "suggest": {
+      "options": {
+        "no": "No",
+        "little": "Yes, a little light is enough for me",
+        "normal": "Yes",
+        "much": "Yes, I need a lot of light"
+      }
+    }
+  }
+}

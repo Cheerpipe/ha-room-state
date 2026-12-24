@@ -1,0 +1,66 @@
+{
+  "entity": {
+    "number": {
+      "level_dawn": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "level_day": {
+        "default": "mdi:white-balance-sunny"
+      },
+      "level_dusk": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "level_night": {
+        "default": "mdi:weather-night"
+      }
+    },
+    "select": {
+      "overlay": {
+        "default": "mdi:layers-outline",
+        "state": {
+          "dawn": "mdi:weather-sunset-up",
+          "day": "mdi:white-balance-sunny",
+          "dusk": "mdi:weather-sunset-down",
+          "night": "mdi:weather-night"
+        }
+      }
+    },
+    "sensor": {
+      "daylight": {
+        "default": "mdi:sun-wireless"
+      },
+      "moment": {
+        "default": "mdi:theme-light-dark",
+        "state": {
+          "dawn": "mdi:weather-sunset-up",
+          "day": "mdi:white-balance-sunny",
+          "dusk": "mdi:weather-sunset-down",
+          "night": "mdi:weather-night"
+        }
+      },
+      "reason": {
+        "default": "mdi:help-circle-outline"
+      },
+      "state": {
+        "default": "mdi:theme-light-dark",
+        "state": {
+          "dawn": "mdi:weather-sunset-up",
+          "day": "mdi:white-balance-sunny",
+          "dusk": "mdi:weather-sunset-down",
+          "night": "mdi:weather-night"
+        }
+      }
+    }
+  },
+  "services": {
+    "set_overlay": {
+      "service": "mdi:layers-plus"
+    },
+    "clear_overlay": {
+      "service": "mdi:layers-remove"
+    },
+    "correct_moment": {
+      "service": "mdi:clock-edit-outline"
+    }
+  }
+}

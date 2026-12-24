@@ -1,0 +1,38 @@
+set_overlay:
+  target: &overlay_entities
+    entity:
+      integration: room_state
+      domain: select
+  fields:
+    overlay:
+      required: true
+      selector:
+        text:
+    duration:
+      selector:
+        duration:
+          enable_day: true
+    until_next_moment:
+      selector:
+        boolean:
+
+clear_overlay:
+  target: *overlay_entities
+  fields:
+    only:
+      selector:
+        text:
+
+correct_moment:
+  target: *overlay_entities
+  fields:
+    moment:
+      required: true
+      selector:
+        select:
+          translation_key: moment
+          options:
+            - dawn
+            - day
+            - dusk
+            - night

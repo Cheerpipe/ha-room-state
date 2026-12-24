@@ -1,0 +1,16 @@
+{
+  "domain": "room_state",
+  "name": "Room State",
+  "after_dependencies": ["light", "recorder", "sensor", "switch"],
+  "categories": ["helpers.calculate_value"],
+  "codeowners": ["@Cheerpipe"],
+  "config_flow": true,
+  "documentation": "https://github.com/Cheerpipe/ha-room-state",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Cheerpipe/ha-room-state/issues",
+  "loggers": ["custom_components.room_state"],
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.1"
+}

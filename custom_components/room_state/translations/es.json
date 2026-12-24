@@ -1,0 +1,540 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hogar",
+        "description": "Primero configura el Hogar. Después agregas las habitaciones.",
+        "data": {
+          "light_sensors": "Sensores de luz exteriores",
+          "dawn": "Usar Amanecer",
+          "dusk": "Usar Ocaso",
+          "name": "Nombre"
+        },
+        "data_description": {
+          "light_sensors": "Déjalo vacío si no tienes. El Hogar usará solo el sol. También ayudan a distinguir la luz natural de las lámparas en cada habitación.",
+          "dawn": "Si no, sigue siendo Noche hasta que empiece Día.",
+          "dusk": "Si no, sigue siendo Día hasta que empiece Noche."
+        },
+        "sections": {
+          "levels": {
+            "name": "Niveles de luz",
+            "description": "Medidos por los sensores exteriores. Déjalos vacíos para usar solo el sol.",
+            "data": {
+              "suggest": "Sugerirlos con el historial",
+              "dawn": "Amanecer",
+              "day": "Día",
+              "dusk": "Ocaso",
+              "night": "Noche"
+            },
+            "data_description": {
+              "suggest": "Los calcula con los últimos días de estos sensores, en lugar de los de abajo. Puedes revisarlos antes de guardar.",
+              "dawn": "En la mañana, Amanecer empieza en este nivel.",
+              "day": "En la mañana, Día empieza en este nivel.",
+              "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+              "night": "En la tarde, Noche empieza bajo este nivel."
+            }
+          },
+          "advanced": {
+            "name": "Avanzado",
+            "description": "Solo evitan errores claros: entre ellas decide la luz de cada habitación. Son grados sobre el horizonte y bajan solas en días de sol bajo.",
+            "data": {
+              "combine": "Con varios sensores, usar",
+              "sun_high": "Siempre Día desde esta altura del sol",
+              "sun_night_max": "Sin Noche sobre esta altura del sol",
+              "sun_low": "Siempre Noche bajo esta altura del sol",
+              "confirm_minutes": "Minutos que debe durar un cambio"
+            },
+            "data_description": {
+              "combine": "Cómo se unen varias lecturas en una.",
+              "sun_high": "Aunque las cortinas estén cerradas.",
+              "sun_night_max": "Por oscuro que esté.",
+              "sun_low": "Por iluminado que esté.",
+              "confirm_minutes": "Ignora nubes pasajeras y otros cambios breves."
+            }
+          }
+        }
+      },
+      "levels": {
+        "title": "Niveles sugeridos",
+        "description": "Con estos niveles, en los últimos días cada momento habría empezado cerca de estas horas (más temprano - más tarde):\n\n{times}\n\nPuedes cambiarlos antes de guardar. Con un nivel más alto, Día empieza más tarde y Noche más temprano.",
+        "data": {
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
+        },
+        "data_description": {
+          "dawn": "En la mañana, Amanecer empieza en este nivel.",
+          "day": "En la mañana, Día empieza en este nivel.",
+          "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+          "night": "En la tarde, Noche empieza bajo este nivel."
+        }
+      }
+    },
+    "error": {
+      "levels_incomplete": "Indica el nivel de luz de todos los momentos en uso, o déjalos todos vacíos.",
+      "level_negative": "Los niveles de luz no pueden ser negativos.",
+      "dawn_not_below_day": "Amanecer debe empezar con menos luz que Día.",
+      "dusk_not_above_night": "Ocaso debe empezar con más luz que Noche.",
+      "sun_limits_order": "Las alturas del sol deben ir en orden: siempre Noche, sin Noche, siempre Día.",
+      "not_enough_history": "No hay historial suficiente para sugerir niveles. Hacen falta al menos 3 días de los sensores de luz, con sus mañanas y tardes. Por ahora elige No.",
+      "light_not_clear": "Los sensores de luz miden casi lo mismo de día que al oscurecer, así que no hay qué sugerir. Revisa los sensores y las lámparas."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hogar",
+        "description": "Ajustes del Hogar y valores por defecto de sus habitaciones.",
+        "data": {
+          "light_sensors": "Sensores de luz exteriores",
+          "dawn": "Usar Amanecer",
+          "dusk": "Usar Ocaso"
+        },
+        "data_description": {
+          "light_sensors": "Déjalo vacío si no tienes. El Hogar usará solo el sol. También ayudan a distinguir la luz natural de las lámparas en cada habitación.",
+          "dawn": "Si no, sigue siendo Noche hasta que empiece Día.",
+          "dusk": "Si no, sigue siendo Día hasta que empiece Noche."
+        },
+        "sections": {
+          "levels": {
+            "name": "Niveles de luz",
+            "description": "Medidos por los sensores exteriores. Déjalos vacíos para usar solo el sol.",
+            "data": {
+              "suggest": "Sugerirlos con el historial",
+              "dawn": "Amanecer",
+              "day": "Día",
+              "dusk": "Ocaso",
+              "night": "Noche"
+            },
+            "data_description": {
+              "suggest": "Los calcula con los últimos días de estos sensores, en lugar de los de abajo. Puedes revisarlos antes de guardar.",
+              "dawn": "En la mañana, Amanecer empieza en este nivel.",
+              "day": "En la mañana, Día empieza en este nivel.",
+              "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+              "night": "En la tarde, Noche empieza bajo este nivel."
+            }
+          },
+          "advanced": {
+            "name": "Avanzado",
+            "description": "Solo evitan errores claros: entre ellas decide la luz de cada habitación. Son grados sobre el horizonte y bajan solas en días de sol bajo.",
+            "data": {
+              "combine": "Con varios sensores, usar",
+              "sun_high": "Siempre Día desde esta altura del sol",
+              "sun_night_max": "Sin Noche sobre esta altura del sol",
+              "sun_low": "Siempre Noche bajo esta altura del sol",
+              "confirm_minutes": "Minutos que debe durar un cambio"
+            },
+            "data_description": {
+              "combine": "Cómo se unen varias lecturas en una.",
+              "sun_high": "Aunque las cortinas estén cerradas.",
+              "sun_night_max": "Por oscuro que esté.",
+              "sun_low": "Por iluminado que esté.",
+              "confirm_minutes": "Ignora nubes pasajeras y otros cambios breves."
+            }
+          }
+        }
+      },
+      "levels": {
+        "title": "Niveles sugeridos",
+        "description": "Con estos niveles, en los últimos días cada momento habría empezado cerca de estas horas (más temprano - más tarde):\n\n{times}\n\nPuedes cambiarlos antes de guardar. Con un nivel más alto, Día empieza más tarde y Noche más temprano.",
+        "data": {
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
+        },
+        "data_description": {
+          "dawn": "En la mañana, Amanecer empieza en este nivel.",
+          "day": "En la mañana, Día empieza en este nivel.",
+          "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+          "night": "En la tarde, Noche empieza bajo este nivel."
+        }
+      }
+    },
+    "error": {
+      "levels_incomplete": "Indica el nivel de luz de todos los momentos en uso, o déjalos todos vacíos.",
+      "level_negative": "Los niveles de luz no pueden ser negativos.",
+      "dawn_not_below_day": "Amanecer debe empezar con menos luz que Día.",
+      "dusk_not_above_night": "Ocaso debe empezar con más luz que Noche.",
+      "sun_limits_order": "Las alturas del sol deben ir en orden: siempre Noche, sin Noche, siempre Día.",
+      "not_enough_history": "No hay historial suficiente para sugerir niveles. Hacen falta al menos 3 días de los sensores de luz, con sus mañanas y tardes. Por ahora elige No.",
+      "light_not_clear": "Los sensores de luz miden casi lo mismo de día que al oscurecer, así que no hay qué sugerir. Revisa los sensores y las lámparas.",
+      "clashes_with_room": "Estas alturas del sol se contradicen con las propias de una habitación."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Habitación",
+      "initiate_flow": {
+        "user": "Agregar habitación",
+        "reconfigure": "Editar habitación"
+      },
+      "step": {
+        "user": {
+          "title": "Agregar habitación",
+          "description": "Cada habitación pertenece a un área.",
+          "data": {
+            "area": "Área"
+          }
+        },
+        "settings": {
+          "title": "{room}",
+          "description": "Ya están puestas las luces y los sensores de luz del área. Quita los que no correspondan.",
+          "data": {
+            "light_sensors": "Sensores de luz",
+            "dawn": "Usar Amanecer",
+            "dusk": "Usar Ocaso",
+            "lamps": "Lámparas que iluminan los sensores"
+          },
+          "data_description": {
+            "light_sensors": "Déjalo vacío para usar los sensores exteriores.",
+            "dawn": "Si no, sigue siendo Noche hasta que empiece Día.",
+            "dusk": "Si no, sigue siendo Día hasta que empiece Noche.",
+            "lamps": "Se descuenta su luz. Una lámpara que no llega a los sensores no cambia nada."
+          },
+          "sections": {
+            "levels": {
+              "name": "Niveles de luz",
+              "description": "Medidos por los sensores de esta habitación, o por los exteriores si no tiene. Déjalos vacíos para usar solo el sol.",
+              "data": {
+                "suggest": "Sugerirlos con el historial",
+                "dawn": "Amanecer",
+                "day": "Día",
+                "dusk": "Ocaso",
+                "night": "Noche"
+              },
+              "data_description": {
+                "suggest": "Los calcula con los últimos días de estos sensores, en lugar de los de abajo. Puedes revisarlos antes de guardar.",
+                "dawn": "En la mañana, Amanecer empieza en este nivel.",
+                "day": "En la mañana, Día empieza en este nivel.",
+                "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+                "night": "En la tarde, Noche empieza bajo este nivel."
+              }
+            },
+            "advanced": {
+              "name": "Avanzado",
+              "description": "Deja vacíos las alturas del sol y los minutos para usar los del Hogar.",
+              "data": {
+                "inherit_home": "Seguir el overlay del Hogar",
+                "combine": "Con varios sensores, usar",
+                "sun_high": "Siempre Día desde esta altura del sol",
+                "sun_night_max": "Sin Noche sobre esta altura del sol",
+                "sun_low": "Siempre Noche bajo esta altura del sol",
+                "confirm_minutes": "Minutos que debe durar un cambio"
+              },
+              "data_description": {
+                "inherit_home": "Se muestra mientras la habitación no tenga uno propio.",
+                "combine": "Cómo se unen varias lecturas en una.",
+                "sun_high": "Aunque las cortinas estén cerradas.",
+                "sun_night_max": "Por oscuro que esté.",
+                "sun_low": "Por iluminado que esté.",
+                "confirm_minutes": "Ignora nubes pasajeras y otros cambios breves."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "{room}",
+          "description": "Al cambiar estos ajustes, el momento se calcula de nuevo.",
+          "data": {
+            "light_sensors": "Sensores de luz",
+            "dawn": "Usar Amanecer",
+            "dusk": "Usar Ocaso",
+            "lamps": "Lámparas que iluminan los sensores"
+          },
+          "data_description": {
+            "light_sensors": "Déjalo vacío para usar los sensores exteriores.",
+            "dawn": "Si no, sigue siendo Noche hasta que empiece Día.",
+            "dusk": "Si no, sigue siendo Día hasta que empiece Noche.",
+            "lamps": "Se descuenta su luz. Una lámpara que no llega a los sensores no cambia nada."
+          },
+          "sections": {
+            "levels": {
+              "name": "Niveles de luz",
+              "description": "Medidos por los sensores de esta habitación, o por los exteriores si no tiene. Déjalos vacíos para usar solo el sol.",
+              "data": {
+                "suggest": "Sugerirlos con el historial",
+                "dawn": "Amanecer",
+                "day": "Día",
+                "dusk": "Ocaso",
+                "night": "Noche"
+              },
+              "data_description": {
+                "suggest": "Los calcula con los últimos días de estos sensores, en lugar de los de abajo. Puedes revisarlos antes de guardar.",
+                "dawn": "En la mañana, Amanecer empieza en este nivel.",
+                "day": "En la mañana, Día empieza en este nivel.",
+                "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+                "night": "En la tarde, Noche empieza bajo este nivel."
+              }
+            },
+            "advanced": {
+              "name": "Avanzado",
+              "description": "Deja vacíos las alturas del sol y los minutos para usar los del Hogar.",
+              "data": {
+                "inherit_home": "Seguir el overlay del Hogar",
+                "combine": "Con varios sensores, usar",
+                "sun_high": "Siempre Día desde esta altura del sol",
+                "sun_night_max": "Sin Noche sobre esta altura del sol",
+                "sun_low": "Siempre Noche bajo esta altura del sol",
+                "confirm_minutes": "Minutos que debe durar un cambio"
+              },
+              "data_description": {
+                "inherit_home": "Se muestra mientras la habitación no tenga uno propio.",
+                "combine": "Cómo se unen varias lecturas en una.",
+                "sun_high": "Aunque las cortinas estén cerradas.",
+                "sun_night_max": "Por oscuro que esté.",
+                "sun_low": "Por iluminado que esté.",
+                "confirm_minutes": "Ignora nubes pasajeras y otros cambios breves."
+              }
+            }
+          }
+        },
+        "levels": {
+          "title": "Niveles sugeridos",
+          "description": "Con estos niveles, en los últimos días cada momento habría empezado cerca de estas horas (más temprano - más tarde):\n\n{times}\n\nPuedes cambiarlos antes de guardar. Con un nivel más alto, Día empieza más tarde y Noche más temprano.",
+          "data": {
+            "dawn": "Amanecer",
+            "day": "Día",
+            "dusk": "Ocaso",
+            "night": "Noche"
+          },
+          "data_description": {
+            "dawn": "En la mañana, Amanecer empieza en este nivel.",
+            "day": "En la mañana, Día empieza en este nivel.",
+            "dusk": "En la tarde, Ocaso empieza bajo este nivel.",
+            "night": "En la tarde, Noche empieza bajo este nivel."
+          }
+        }
+      },
+      "error": {
+        "levels_incomplete": "Indica el nivel de luz de todos los momentos en uso, o déjalos todos vacíos.",
+        "level_negative": "Los niveles de luz no pueden ser negativos.",
+        "dawn_not_below_day": "Amanecer debe empezar con menos luz que Día.",
+        "dusk_not_above_night": "Ocaso debe empezar con más luz que Noche.",
+        "sun_limits_order": "Las alturas del sol deben ir en orden: siempre Noche, sin Noche, siempre Día.",
+        "not_enough_history": "No hay historial suficiente para sugerir niveles. Hacen falta al menos 3 días de los sensores de luz, con sus mañanas y tardes. Por ahora elige No.",
+        "light_not_clear": "Los sensores de luz miden casi lo mismo de día que al oscurecer, así que no hay qué sugerir. Revisa los sensores y las lámparas.",
+        "already_configured": "Esta área ya tiene una habitación.",
+        "unknown_area": "Esta área ya no existe."
+      }
+    },
+    "overlay": {
+      "entry_type": "Overlay",
+      "initiate_flow": {
+        "user": "Agregar overlay",
+        "reconfigure": "Editar overlay"
+      },
+      "step": {
+        "user": {
+          "title": "Agregar overlay",
+          "description": "Un modo que se pone por encima del momento, a mano o desde una automatización. Lo pueden usar el Hogar y todas las habitaciones.",
+          "data": {
+            "name": "Nombre",
+            "icon": "Ícono",
+            "minutes": "Minutos que dura"
+          },
+          "data_description": {
+            "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
+            "minutes": "Déjalo vacío para que siga hasta que lo quites."
+          }
+        },
+        "reconfigure": {
+          "title": "Editar overlay",
+          "description": "Un modo que se pone por encima del momento, a mano o desde una automatización. Lo pueden usar el Hogar y todas las habitaciones.",
+          "data": {
+            "name": "Nombre",
+            "icon": "Ícono",
+            "minutes": "Minutos que dura"
+          },
+          "data_description": {
+            "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
+            "minutes": "Déjalo vacío para que siga hasta que lo quites."
+          }
+        }
+      },
+      "error": {
+        "name_not_allowed": "Este nombre está reservado o es muy largo. Elige otro.",
+        "name_taken": "Ya hay otro overlay con este nombre."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "level_dawn": {
+        "name": "Nivel de Amanecer"
+      },
+      "level_day": {
+        "name": "Nivel de Día"
+      },
+      "level_dusk": {
+        "name": "Nivel de Ocaso"
+      },
+      "level_night": {
+        "name": "Nivel de Noche"
+      }
+    },
+    "select": {
+      "overlay": {
+        "name": "Overlay",
+        "state": {
+          "auto": "Auto",
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
+        }
+      }
+    },
+    "sensor": {
+      "state": {
+        "name": "Estado",
+        "state": {
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
+        },
+        "state_attributes": {
+          "source": {
+            "name": "Viene de",
+            "state": {
+              "room": "La habitación",
+              "home": "El Hogar",
+              "moment": "El momento"
+            }
+          },
+          "until": {
+            "name": "Hasta"
+          },
+          "until_next_moment": {
+            "name": "Hasta el próximo momento"
+          }
+        }
+      },
+      "daylight": {
+        "name": "Luz natural"
+      },
+      "moment": {
+        "name": "Momento",
+        "state": {
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
+        }
+      },
+      "reason": {
+        "name": "Motivo",
+        "state": {
+          "sun_high": "Sol alto",
+          "sun_low": "Sol bajo",
+          "sun_too_high_for_night": "Sol muy alto para ser Noche",
+          "room_light": "Luz de la habitación",
+          "estimated_light": "Luz estimada",
+          "exterior_light": "Luz exterior",
+          "sun_only": "Solo el sol"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "levels_incomplete": {
+      "message": "Indica el nivel de luz de todos los momentos en uso, o déjalos todos vacíos."
+    },
+    "level_negative": {
+      "message": "Los niveles de luz no pueden ser negativos."
+    },
+    "dawn_not_below_day": {
+      "message": "Amanecer debe empezar con menos luz que Día."
+    },
+    "dusk_not_above_night": {
+      "message": "Ocaso debe empezar con más luz que Noche."
+    },
+    "sun_limits_order": {
+      "message": "Las alturas del sol deben ir en orden: siempre Noche, sin Noche, siempre Día."
+    },
+    "two_ends": {
+      "message": "Elige como término una duración o el próximo momento, no los dos."
+    },
+    "unknown_overlay": {
+      "message": "{unit} no tiene un overlay llamado {overlay}. Puede usar: {options}."
+    },
+    "moment_not_used": {
+      "message": "{unit} no usa el momento {moment}."
+    }
+  },
+  "services": {
+    "set_overlay": {
+      "name": "Poner overlay",
+      "description": "Pone un overlay en el Hogar o en una habitación, en lugar del que tenía.",
+      "fields": {
+        "overlay": {
+          "name": "Overlay",
+          "description": "Su nombre, o un momento para fijarlo: dawn, day, dusk o night."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Si está vacía, dura lo que el overlay tenga configurado. Con 0 sigue hasta que lo quites."
+        },
+        "until_next_moment": {
+          "name": "Hasta el próximo momento",
+          "description": "Lo quita cuando cambia el momento de esa habitación."
+        }
+      }
+    },
+    "clear_overlay": {
+      "name": "Quitar overlay",
+      "description": "Quita el overlay, y vuelve a verse el momento.",
+      "fields": {
+        "only": {
+          "name": "Solo si es",
+          "description": "Si hay otro overlay, no lo toca."
+        }
+      }
+    },
+    "correct_moment": {
+      "name": "Corregir momento",
+      "description": "Arregla un momento equivocado. Vale hasta que la luz o el sol lleven a uno distinto del actual.",
+      "fields": {
+        "moment": {
+          "name": "Momento",
+          "description": "El momento correcto."
+        }
+      }
+    }
+  },
+  "selector": {
+    "combine": {
+      "options": {
+        "median": "La mediana",
+        "max": "La mayor",
+        "min": "La menor"
+      }
+    },
+    "default_overlays": {
+      "options": {
+        "sleep": "Sueño",
+        "away": "Ausente",
+        "manual": "Manual",
+        "always_on": "Siempre activo"
+      }
+    },
+    "moment": {
+      "options": {
+        "dawn": "Amanecer",
+        "day": "Día",
+        "dusk": "Ocaso",
+        "night": "Noche"
+      }
+    },
+    "suggest": {
+      "options": {
+        "no": "No",
+        "little": "Sí, me basta con poca luz",
+        "normal": "Sí",
+        "much": "Sí, necesito mucha luz"
+      }
+    }
+  }
+}
