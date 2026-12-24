@@ -446,6 +446,9 @@
         "state_attributes": {
           "sensors": {
             "name": "Sensores de luz"
+          },
+          "not_responding": {
+            "name": "Sin respuesta"
           }
         }
       },
@@ -501,6 +504,16 @@
     },
     "moment_not_used": {
       "message": "{unit} no usa el momento {moment}."
+    }
+  },
+  "issues": {
+    "light_sensor_missing": {
+      "title": "El sensor de luz {entity_id} ya no existe",
+      "description": "Room State usa `{entity_id}` en: {used_by}. Home Assistant no tiene esa entidad: se borró, se renombró o está deshabilitada.\n\nMientras tanto, el momento se calcula sin ella.\n\nVuelve a habilitar la entidad o elige otro sensor en los ajustes de cada lugar que la usa. Este aviso desaparece solo."
+    },
+    "light_sensor_not_responding": {
+      "title": "El sensor de luz {name} no responde",
+      "description": "`{entity_id}` lleva más de {hours} horas sin dar una lectura válida. Room State lo usa en: {used_by}.\n\nMientras tanto, el momento se calcula sin él.\n\nRevisa su batería y su conexión. Si ya no lo usas, quítalo de los ajustes. Este aviso desaparece solo cuando el sensor responde."
     }
   },
   "services": {

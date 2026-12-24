@@ -125,4 +125,7 @@ class DaylightSensor(UnitEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell where the light is measured, so that cards can show what was left out."""
-        return {"sensors": list(self.unit.settings.sensors)}
+        return {
+            "sensors": list(self.unit.settings.sensors),
+            "not_responding": self.unit.silent_sensors,
+        }

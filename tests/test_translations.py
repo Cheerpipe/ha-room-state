@@ -26,11 +26,11 @@ STRINGS = flatten(json.loads((COMPONENT / "strings.json").read_text("utf-8")))
 
 @pytest.mark.parametrize("path", TRANSLATIONS, ids=lambda path: path.stem)
 def test_translation(path: Path) -> None:
-    """No unknown keys nor placeholders, and all of the entities' names."""
+    """No unknown keys nor placeholders, and all of the entities' names, errors and repairs."""
     texts = flatten(json.loads(path.read_text("utf-8")))
     assert texts.keys() <= STRINGS.keys()
     missing = STRINGS.keys() - texts.keys()
-    assert not [key for key in missing if key.startswith(("entity.", "exceptions."))]
+    assert not [key for key in missing if key.startswith(("entity.", "exceptions.", "issues."))]
     for key, text in texts.items():
         assert text
         assert set(re.findall(r"\{\w+\}", text)) == set(re.findall(r"\{\w+\}", STRINGS[key])), key

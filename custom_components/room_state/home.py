@@ -49,12 +49,16 @@ from .engine.light import (
 from .engine.moment import Decision, Moment, MomentTracker, TrackerState, decide
 from .engine.overlay import ActiveOverlay, Overlay, Source, inherited, pinned_moments
 from .engine.sun import SunPosition, sun_position
+from .issues import SensorWatch
 from .settings import Settings, colors_in_use, read_color, read_settings
 
 UPDATE_INTERVAL = timedelta(minutes=1)
 SAVE_DELAY = 10
 SAVE_INTERVAL = 600
 STORAGE_VERSION = 1
+SILENT_SENSORS = "silent_sensors"
+"""Key of the store, next to the ids of the units."""
+
 LAMP_ATTRIBUTES = ("brightness", "color_temp_kelvin", "hs_color", "effect")
 
 type RoomStateConfigEntry = ConfigEntry[Home]
@@ -96,6 +100,7 @@ class Unit:
         active = ActiveOverlay(**stored["overlay"]) if stored.get("overlay") else None
         self.active = active if active and active.id in self.overlays else None
         self.daylight = Daylight(None, LightSource.NONE)
+        self.silent_sensors: list[str] = []
         self.decision: Decision | None = None
         self._listeners: list[CALLBACK_TYPE] = []
 
@@ -168,6 +173,7 @@ class Home:
         self.hass = hass
         self.entry = entry
         self.unit: Unit
+        self.watch: SensorWatch
         self.rooms: dict[str, Unit] = {}
         self._saved_at = 0.0
         self._cancel_expiry: CALLBACK_TYPE | None = None
@@ -221,8 +227,19 @@ class Home:
                 self.unit,
             )
 
+        used_by: dict[str, list[str]] = {}
         for unit in self.units:
             unit.lamps = Lamps(self._any_lit(unit.settings))
+            for sensor in unit.settings.sensors:
+                used_by.setdefault(sensor, []).append(unit.name)
+        self.watch = SensorWatch(
+            self.hass,
+            self.entry.entry_id,
+            used_by,
+            stored.get(SILENT_SENSORS, {}),
+            dt_util.utcnow().timestamp(),
+        )
+        self.watch.async_forget_unused()
         self.entry.async_on_unload(self._async_cancel_expiry)
         self.async_update()
         self._async_schedule_expiry()
@@ -262,6 +279,14 @@ class Home:
         config = self.hass.config
         sun = sun_position(now, config.latitude, config.longitude)
         before = [(unit.moment, unit.active) for unit in self.units]
+
+        sensors = {sensor for unit in self.units for sensor in unit.settings.sensors}
+        self.watch.async_update(
+            now, (sensor for sensor in sensors if self._lux(sensor) is not None)
+        )
+        silent = self.watch.silent
+        for unit in self.units:
+            unit.silent_sensors = [s for s in unit.settings.sensors if s in silent]
 
         exterior = exterior_daylight(
             [self._lux(sensor) for sensor in self.unit.settings.sensors],
@@ -364,7 +389,7 @@ class Home:
         return read_lux(self.hass.states.get(entity_id))
 
     def _dump(self) -> dict[str, Any]:
-        return {
+        units = {
             unit.id: {
                 "tracker": _dump_state(unit.tracker.state),
                 "overlay": asdict(unit.active) if unit.active else None,
@@ -375,6 +400,7 @@ class Home:
             }
             for unit in self.units
         }
+        return {**units, SILENT_SENSORS: self.watch.dump(dt_util.utcnow().timestamp())}
 
     def _read_configuration(self) -> dict[str, Mapping[str, Any]]:
         """Return the raw configuration of each unit, as it is now.

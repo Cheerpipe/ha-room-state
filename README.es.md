@@ -50,8 +50,17 @@ Copia `custom_components/room_state` a la carpeta `custom_components` de tu conf
 | **Overlay** | El modo puesto por encima, o Auto si no hay |
 | **Momento** | `dawn` (amanecer), `day` (día), `dusk` (ocaso) o `night` (noche) |
 | **Nivel de Amanecer, Día, Ocaso y Noche** | Los niveles de luz, para ajustarlos sin abrir la configuración |
-| **Luz natural** | La luz de la habitación sin sus lámparas |
+| **Luz natural** | La luz de la habitación sin sus lámparas. El atributo `not_responding` lista los sensores sin lectura |
 | **Motivo** | La regla que decidió el momento |
+
+## Si falla un sensor de luz
+
+El momento se sigue calculando con los demás sensores, con el exterior o solo con el sol. Home Assistant te avisa en **Ajustes → Reparaciones** cuando un sensor:
+
+- **Ya no existe**, porque se borró, se renombró o se deshabilitó. Avisa a los 5 minutos.
+- **Lleva más de 24 horas sin una lectura válida.** No cuenta el tiempo con Home Assistant apagado.
+
+El aviso se va solo cuando el sensor vuelve o deja de usarse. Un sensor pegado en un valor no se detecta.
 
 ## Overlays
 

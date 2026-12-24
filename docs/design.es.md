@@ -136,6 +136,13 @@ Las alturas de las habitaciones salen de valores publicados: unos 20 lux para di
 
 Una habitación **sin sensores** usa directamente el exterior, y sus umbrales están en esa escala. Una habitación sin umbrales configurados usa solo el sol. Un sensor sin datos nunca decide.
 
+Hay una **reparación** por sensor, que nombra dónde se usa:
+
+- **No existe** durante 5 minutos con Home Assistant ya iniciado. La espera evita avisos mientras otra integración se recarga.
+- **Sin lectura válida** durante 24 horas. Se guarda cuánto lleva, así que los reinicios no lo ponen en cero y el tiempo apagado no cuenta.
+
+Los cortes más cortos solo se ven en `not_responding`. La reparación se quita sola cuando el sensor responde o deja de usarse.
+
 Si un sensor se queda **congelado** en un valor alto, no hay forma de notarlo, pero el límite de sol bajo obliga a pasar a Noche. El atraso es de 30 a 45 minutos tras la puesta de sol en latitudes medias, y de hasta 70 cerca de los 53°.
 
 ## Configuración
@@ -166,7 +173,7 @@ Cada habitación es un dispositivo asociado a su área. El Hogar es otro disposi
 | Momento | `sensor` | Solo lectura |
 | Overlay | `select` | Incluye Auto. Atributo `appearance`: ícono y color de cada opción, para las tarjetas |
 | Umbrales | `number` | "Nivel de…", uno por momento activado, categoría configuración. Se aplican al instante, sin recargar |
-| Luz natural | `sensor` | Diagnóstico, en lux |
+| Luz natural | `sensor` | Diagnóstico, en lux. Atributos: `sensors` y `not_responding`, los que no tienen lectura |
 | Motivo | `sensor` | Diagnóstico: qué regla decidió |
 
 Los valores del Momento son claves fijas en inglés (`dawn`, `day`, `dusk`, `night`) con nombre traducido. Los overlays usan el nombre que se les dio, también los que vienen creados. Al renombrar uno, hay que cambiarlo en las automatizaciones.

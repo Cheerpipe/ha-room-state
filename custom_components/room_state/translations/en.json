@@ -446,6 +446,9 @@
         "state_attributes": {
           "sensors": {
             "name": "Light sensors"
+          },
+          "not_responding": {
+            "name": "Not responding"
           }
         }
       },
@@ -501,6 +504,16 @@
     },
     "moment_not_used": {
       "message": "{unit} does not use the moment {moment}."
+    }
+  },
+  "issues": {
+    "light_sensor_missing": {
+      "title": "Light sensor {entity_id} no longer exists",
+      "description": "Room State uses `{entity_id}` in: {used_by}. Home Assistant has no such entity: it was deleted, renamed or disabled.\n\nMeanwhile, the time of day is worked out without it.\n\nEnable the entity again, or choose another sensor in the settings of each place that uses it. This notice goes away on its own."
+    },
+    "light_sensor_not_responding": {
+      "title": "Light sensor {name} is not responding",
+      "description": "`{entity_id}` has not given a valid reading for over {hours} hours. Room State uses it in: {used_by}.\n\nMeanwhile, the time of day is worked out without it.\n\nCheck its battery and its connection. If you no longer use it, take it out of the settings. This notice goes away on its own when the sensor responds."
     }
   },
   "services": {

@@ -50,8 +50,17 @@ Copy `custom_components/room_state` to the `custom_components` folder of your co
 | **Overlay** | The mode put on top, or Auto if there is none |
 | **Moment** | `dawn`, `day`, `dusk` or `night` |
 | **Dawn, day, dusk and night level** | The light levels, to tune them without opening the settings |
-| **Daylight** | The light in the room without its lamps |
+| **Daylight** | The light in the room without its lamps. The `not_responding` attribute lists the sensors without a reading |
 | **Reason** | The rule that settled the moment |
+
+## If a light sensor fails
+
+The time of day is still worked out from the other sensors, the outdoor ones or the sun alone. Home Assistant tells you in **Settings → Repairs** when a sensor:
+
+- **No longer exists**, because it was deleted, renamed or disabled. It tells you after 5 minutes.
+- **Has gone over 24 hours without a valid reading.** The time Home Assistant is off does not count.
+
+The notice goes away on its own when the sensor is back or no longer in use. A sensor stuck at one value is not detected.
 
 ## Overlays
 
