@@ -54,6 +54,9 @@ const renderWeather = (shown: Option) => {
   );
 };
 
+/** In pixels: closer than this, the circle is over the name of a moment. */
+const NAME_AT = 62;
+
 /** A popup on a phone would come down with the finger that moves the circle. */
 const stopSheet = (ev: TouchEvent) => ev.stopPropagation();
 
@@ -93,16 +96,29 @@ export const renderSky = (view: ControlView, scene: Scene) => {
 
   const renderStop = (pin: Option) => {
     const isReal = pin.id === real?.id;
-    // The name of the moment goes with the circle that covers it.
-    const covered = !drag && (held ? pin.id === shown.id : isReal);
-    const left = covered ? x : places[pin.id];
+    const place = places[pin.id];
+    const here = !drag && (held ? pin.id === shown.id : isReal);
+    // The name of the moment goes with the circle that covers it, until there
+    // is room for it in its place. The icon never leaves it.
+    const covered = here && Math.abs(x - place) < percent(NAME_AT);
+    const left = covered ? x : place;
     return html`
+      ${
+        covered
+          ? html`<span
+              class="mark base"
+              style=${styleMap({ left: `${place}%`, top: `${level(place)}%` })}
+              aria-hidden="true"
+              >${renderIcon(pin, room)}</span
+            >`
+          : nothing
+      }
       <button
         type="button"
         class=${classMap({
           stop: true,
           colored: true,
-          real: isReal && !covered,
+          real: isReal && !here,
           end: pin.id === end,
           covered,
           same: covered && pin.id === shown.id,
@@ -276,6 +292,11 @@ export const skyStyles = css`
       background: var(--option-color);
       color: var(--option-text-color);
       box-shadow: 0 0 0 2px var(--scene-ink);
+    }
+    .mark.base {
+      position: absolute;
+      margin: -22px;
+      pointer-events: none;
     }
     .stop.covered .mark {
       visibility: hidden;

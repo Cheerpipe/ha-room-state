@@ -295,6 +295,40 @@ describe("control card", () => {
     ]);
   });
 
+  it("keeps the icon of a moment in its place when the circle leaves it", async () => {
+    const at = (gone: number) => {
+      const next = (hours: number) =>
+        new Date(Date.now() + hours * 3600_000).toISOString();
+      return makeHass({
+        "sensor.pieza_a": ["day", { source: "moment" }],
+        "sensor.pieza_b": ["day"],
+        "sun.sun": [
+          "above_horizon",
+          {
+            next_dawn: next(23 - gone),
+            next_rising: next(24 - gone),
+            next_setting: next(12 - gone),
+            next_dusk: next(13 - gone),
+          },
+        ],
+      });
+    };
+    const place = wayOf(360).places.day;
+    // Just out of its place: the name would be under the circle.
+    const card = await mount({}, at(1));
+    expect(all(card, ".mark.base")).toHaveLength(1);
+    expect(parseFloat(all(card, ".mark.base")[0].style.left)).toBeCloseTo(
+      place,
+    );
+    // Far enough, in a wide card, it is a moment as any other.
+    (card as unknown as { _width: number })._width = 580;
+    card.hass = at(11);
+    await card.updateComplete;
+    expect(all(card, ".mark.base, .stop.covered, .stop.real")).toHaveLength(0);
+    const [day] = all(card, '.stop[data-option="day"]');
+    expect(parseFloat(day.style.left)).toBeCloseTo(place);
+  });
+
   it("changes when an overlay ends", async () => {
     const hass = makeHass({
       "select.pieza_e": ["Sleep"],
