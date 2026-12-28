@@ -73,6 +73,7 @@ Cada sensor interior tiene un filtro que separa la luz natural del ruido. **Todo
 - Con las lámparas apagadas se anota la relación entre adentro y afuera.
 - Con una encendida, esa relación se mantiene y manda el exterior. Nunca se supera la lectura, porque una lámpara solo suma luz.
 - Cada mañana y cada tarde se aprende la relación habitual, con la mediana de esa mitad del día. Sirve cuando la lámpara ya estaba encendida o cuando falla el sensor.
+- Si el sensor lleva 15 minutos o más sin informar y el exterior perdió al menos la mitad de su luz, la lectura baja en la misma proporción. Hay sensores que callan hasta una hora justo al oscurecer. Nunca sube así, porque una habitación con la persiana cerrada sigue oscura.
 - Tras 3 días de aprendizaje, una lectura que triplica lo que el exterior permite se toma como ruido, aunque no haya lámparas declaradas encendidas.
 
 **Sin sensor exterior**, se mide cuánto salta la lectura al cambiar una lámpara y se resta. Si la lámpara está encendida desde la noche cerrada, toda la lectura es suya.

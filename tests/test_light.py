@@ -140,6 +140,63 @@ def test_a_light_that_keeps_switching_does_not_hide_the_daylight():
         assert room.see(20, 1000)[0] == 20
 
 
+def quiet(room, lux, exterior, minutes=1):
+    """The sensor goes on showing what it said last."""
+    room.now += 60 * minutes
+    return room.filter.update(
+        room.now,
+        room.half_day,
+        SensorReading(lux, room.said),
+        room.lamps,
+        exterior,
+        dark_out=False,
+        twilight=True,
+        useful_lux=5,
+    )
+
+
+@pytest.fixture
+def went_quiet():
+    room = Room()
+    room.half_day = 1
+    room.see(9, 2000)
+    room.said = room.now
+    return room
+
+
+def test_old_reading_falls_with_the_exterior(went_quiet):
+    assert quiet(went_quiet, 9, 1200, 15) == (9, True)
+    assert quiet(went_quiet, 9, 800) == (pytest.approx(3.6), False)
+    assert quiet(went_quiet, 9, 200) == (pytest.approx(0.9), False)
+    assert went_quiet.see(2, 200) == (2, True)
+
+
+def test_recent_reading_is_believed_over_the_exterior(went_quiet):
+    assert quiet(went_quiet, 9, 200, 14) == (9, True)
+
+
+def test_old_reading_does_not_rise_with_the_exterior(went_quiet):
+    assert quiet(went_quiet, 9, 9000, 60) == (9, True)
+
+
+def test_old_reading_with_a_lamp_on_is_left_to_the_lamps(went_quiet):
+    went_quiet.lamps = Lamps(True, went_quiet.now)
+    assert quiet(went_quiet, 9, 200, 60)[0] <= 9
+
+
+def test_old_reading_does_not_change_what_the_room_usually_gets(went_quiet):
+    before = went_quiet.filter.state.relation
+    quiet(went_quiet, 9, 400, 30)
+    assert went_quiet.filter.state.relation == pytest.approx(before)
+
+
+def test_exterior_that_was_dark_says_nothing_about_an_old_reading():
+    room = Room()
+    room.see(9, 0)
+    room.said = room.now
+    assert quiet(room, 9, 0, 60) == (9, True)
+
+
 def test_missing_sensor_is_replaced():
     assert Room(state=learnt(0.02)).see(None, 1000) == (20, False)
     assert Room().see(None, 1000) == (None, False)

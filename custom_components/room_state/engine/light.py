@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 import math
 from statistics import median
@@ -15,6 +15,10 @@ LAMP_SETTLE_SECONDS = 60
 LAMP_TIMEOUT_SECONDS = 300
 NOISE_FACTOR = 3
 """A reading this many times over what the exterior allows is not daylight."""
+
+STALE_SECONDS = 900
+STALE_SHARE = 0.5
+"""A reading this old is no longer true once the exterior has lost half of its light."""
 
 RELATION_FOLLOW_SECONDS = 300
 SAMPLE_SECONDS = 300
@@ -123,6 +127,8 @@ class SensorFilter:
         self._waiting_since: float | None = None
         self._latest: float | None = None
         self._past: deque[_Past] = deque()
+        self._reported: tuple[float, float] | None = None
+        """When the sensor last reported, and the exterior light at that time."""
 
     def update(
         self,
@@ -137,21 +143,42 @@ class SensorFilter:
         useful_lux: float,
     ) -> tuple[float | None, bool]:
         """Return the daylight, None if it cannot be told, and if it was measured."""
-        result = self._filter(
+        current = self._bring_up_to_date(now, reading, lamps, exterior)
+        lux, measured = self._filter(
             now,
             half_day,
-            reading,
+            current,
             lamps,
             exterior,
             dark_out=dark_out,
             twilight=twilight,
             useful_lux=useful_lux,
         )
-        self._latest = result[0]
+        result = lux, measured and current is reading
+        self._latest = lux
         while len(self._past) > 1 and self._past[1].at <= now - LAMP_SETTLE_SECONDS:
             self._past.popleft()
         self._past.append(_Past(now, self.state.natural, self.state.relation, self._latest))
         return result
+
+    def _bring_up_to_date(
+        self, now: float, reading: SensorReading, lamps: Lamps, exterior: float | None
+    ) -> SensorReading:
+        """Lower an old reading by as much as the exterior fell since then.
+
+        Some sensors go quiet for up to an hour, right when it gets dark. A rising
+        exterior changes nothing, because a room with its blinds down stays dark.
+        """
+        if exterior is None or reading.lux is None:
+            return reading
+        if self._reported is None or self._reported[0] != reading.reported_at:
+            self._reported = (reading.reported_at, exterior)
+        if lamps.lit or self.state.lamp_lux or now - reading.reported_at < STALE_SECONDS:
+            return reading
+        before = self._reported[1]
+        if exterior > before * STALE_SHARE or not before:
+            return reading
+        return replace(reading, lux=reading.lux * exterior / before)
 
     def _filter(
         self,
