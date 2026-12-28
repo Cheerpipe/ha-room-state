@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import math
@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_ON
 from homeassistant.core import (
     CALLBACK_TYPE,
+    Context,
     Event,
     EventStateChangedData,
     HomeAssistant,
@@ -80,6 +81,8 @@ SILENT_SENSORS = "silent_sensors"
 LAMP_ATTRIBUTES = ("brightness", "color_temp_kelvin", "hs_color", "effect")
 
 type RoomStateConfigEntry = ConfigEntry[Home]
+type UnitListener = Callable[[Context | None], None]
+"""Gets the context of the action that caused the change, None if it came by itself."""
 
 
 class Unit:
@@ -129,7 +132,7 @@ class Unit:
         self.daylight = Daylight(None, LightSource.NONE)
         self.silent_sensors: list[str] = []
         self.decision: Decision | None = None
-        self._listeners: list[CALLBACK_TYPE] = []
+        self._listeners: list[UnitListener] = []
 
     @property
     def moment(self) -> Moment | None:
@@ -214,7 +217,9 @@ class Unit:
         self.settings = settings
         self.tracker = MomentTracker(settings.confirm_seconds)
 
-    def update(self, now: float, sun: SunPosition, daylight: Daylight) -> None:
+    def update(
+        self, now: float, sun: SunPosition, daylight: Daylight, context: Context | None = None
+    ) -> None:
         """Work out the time of day, end the overlay if it is time, and tell the entities."""
         moment, before = self.moment, self.position
         self.daylight = daylight
@@ -226,20 +231,20 @@ class Unit:
             position = None
         changed = None not in (before, position) and position != before
         self.end_overlay(now, changed, position)
-        self.notify()
+        self.notify(context)
 
     def end_overlay(self, now: float, moment_changed: bool, position: int | None) -> None:
         """Take the overlay off if it is time."""
         if self.active and self.active.is_over(now, moment_changed, position):
             self.active = None
 
-    def notify(self) -> None:
-        """Tell the entities."""
+    def notify(self, context: Context | None) -> None:
+        """Tell the entities, and what caused the change."""
         for listener in self._listeners:
-            listener()
+            listener(context)
 
     @callback
-    def async_add_listener(self, listener: CALLBACK_TYPE) -> CALLBACK_TYPE:
+    def async_add_listener(self, listener: UnitListener) -> CALLBACK_TYPE:
         """Call a function after every update, until the result is called."""
         self._listeners.append(listener)
         return lambda: self._listeners.remove(listener)
@@ -255,6 +260,8 @@ class Home:
         self.unit: Unit
         self.watch: SensorWatch
         self.rooms: dict[str, Unit] = {}
+        self.configuring: Context | None = None
+        """What is changing the configuration, only while it does."""
         self._saved_at = 0.0
         self._cancel_expiry: CALLBACK_TYPE | None = None
         self._store = _store(hass, entry.entry_id)
@@ -354,7 +361,7 @@ class Home:
         self.async_update()
 
     @callback
-    def async_update(self, _now: datetime | None = None) -> None:
+    def async_update(self, _now: datetime | None = None, context: Context | None = None) -> None:
         """Work out the time of day of every unit."""
         now = dt_util.utcnow().timestamp()
         config = self.hass.config
@@ -373,9 +380,9 @@ class Home:
             [self._lux(sensor) for sensor in self.unit.settings.sensors],
             self.unit.settings.combine,
         )
-        self.unit.update(now, sun, exterior)
+        self.unit.update(now, sun, exterior, context)
         for room in self.rooms.values():
-            room.update(now, sun, self._room_daylight(room, exterior, sun, now))
+            room.update(now, sun, self._room_daylight(room, exterior, sun, now), context)
 
         changed = before != [(unit.moment, unit.active) for unit in self.units]
         if changed or now - self._saved_at >= SAVE_INTERVAL:
@@ -393,36 +400,39 @@ class Home:
         mode: str | None,
         seconds: float | None = None,
         until_moment: str | None = None,
+        context: Context | None = None,
     ) -> None:
         """Put an overlay on a unit in place of the one it had, or take it off."""
         now = dt_util.utcnow().timestamp()
         if mode is None:
             unit.active = None
-            self._async_changed_by_hand(now)
+            self._async_changed_by_hand(now, context)
             return
         until = now + seconds if seconds else None
         ends_at = None
         if until_moment and until_moment != NEXT and unit.position is not None:
             ends_at = next_position(Moment(until_moment), unit.position)
         unit.put(mode, ActiveOverlay(mode, until, until_moment, ends_at))
-        self._async_changed_by_hand(now)
+        self._async_changed_by_hand(now, context)
 
     @callback
-    def async_correct_moment(self, unit: Unit, moment: Moment) -> None:
+    def async_correct_moment(
+        self, unit: Unit, moment: Moment, context: Context | None = None
+    ) -> None:
         """Overrule the time of day of a unit until the rules move on."""
         if unit.decision:
             now = dt_util.utcnow().timestamp()
             unit.tracker.correct(moment, unit.decision)
             unit.end_overlay(now, False, unit.position)
-            self._async_changed_by_hand(now)
+            self._async_changed_by_hand(now, context)
 
     @callback
-    def _async_changed_by_hand(self, now: float) -> None:
+    def _async_changed_by_hand(self, now: float, context: Context | None) -> None:
         self._async_schedule_expiry()
         self._async_save(now)
         # Rooms may show the overlay of the home.
         for unit in self.units:
-            unit.notify()
+            unit.notify(context)
 
     @callback
     def _async_schedule_expiry(self) -> None:
@@ -532,7 +542,7 @@ class Home:
             for unit in self.units:
                 if old[unit.id] != new[unit.id]:
                     unit.change_settings(read_settings(new[unit.id], self.entry.options))
-            self.async_update()
+            self.async_update(context=self.configuring)
             return True
 
         home_id = self.entry.entry_id

@@ -86,7 +86,9 @@ class OverlaySelect(UnitEntity, SelectEntity):
         else:
             seconds = (chosen.minutes or 0) * 60
             until_moment = chosen.until_moment
-        self._home.async_set_overlay(self.unit, mode, seconds or None, until_moment)
+        self._home.async_set_overlay(
+            self.unit, mode, seconds or None, until_moment, context=self._context
+        )
 
     async def async_clear_overlay(self, only: str | None = None) -> None:
         """Take the overlay off, or only a given one."""
@@ -94,7 +96,7 @@ class OverlaySelect(UnitEntity, SelectEntity):
             return
         # Without an overlay, what was asked to go is Home or Auto itself.
         under = self.unit.usually_follows if only and not self.unit.active else None
-        self._home.async_set_overlay(self.unit, under)
+        self._home.async_set_overlay(self.unit, under, context=self._context)
 
     async def async_correct_moment(self, moment: Moment) -> None:
         """Overrule a wrong time of day."""
@@ -104,7 +106,7 @@ class OverlaySelect(UnitEntity, SelectEntity):
                 translation_key="moment_not_used",
                 translation_placeholders={"unit": self.unit.name, "moment": moment},
             )
-        self._home.async_correct_moment(self.unit, moment)
+        self._home.async_correct_moment(self.unit, moment, self._context)
 
     def _find(self, name: str) -> str:
         # Version 0.0.4 let an overlay be called "Home".
@@ -146,4 +148,4 @@ class MomentSelect(UnitEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Overrule a wrong time of day."""
-        self._home.async_correct_moment(self.unit, Moment(option))
+        self._home.async_correct_moment(self.unit, Moment(option), self._context)

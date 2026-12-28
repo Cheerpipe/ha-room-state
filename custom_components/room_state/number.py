@@ -82,9 +82,15 @@ class LevelNumber(UnitEntity, NumberEntity):
                 translation_domain=DOMAIN, translation_key=err.key
             ) from err
         entries = self.hass.config_entries
-        if self.unit.subentry_id is None:
-            entries.async_update_entry(self._entry, options=data)
-        else:
-            entries.async_update_subentry(
-                self._entry, self._entry.subentries[self.unit.subentry_id], data=data
-            )
+        home = self._entry.runtime_data
+        # The home follows the change before the update of the entry returns.
+        home.configuring = self._context
+        try:
+            if self.unit.subentry_id is None:
+                entries.async_update_entry(self._entry, options=data)
+            else:
+                entries.async_update_subentry(
+                    self._entry, self._entry.subentries[self.unit.subentry_id], data=data
+                )
+        finally:
+            home.configuring = None
