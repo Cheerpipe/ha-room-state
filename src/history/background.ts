@@ -189,17 +189,15 @@ export const backgroundStyles = css`
     }
     .scene {
       position: relative;
-      flex: none;
+      flex: 1 0 var(--room-chart-height, 280px);
       display: flex;
       flex-direction: column;
-      height: var(--room-chart-height, 280px);
       box-sizing: border-box;
       padding: var(--_top) 0 var(--ha-space-2, 8px);
       direction: ltr;
     }
     .fixed-height .scene {
       flex: 1;
-      height: auto;
       min-height: 140px;
     }
     .zones {

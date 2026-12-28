@@ -31,7 +31,14 @@ for (const [type, kind] of CARDS) {
     getEntitySuggestion: (hass, entityId) => {
       const device = roomOf(hass, entityId);
       if (!device) return null;
-      return Object.keys(LAYOUTS_OF[kind]).map((layout) => ({
+      const layouts = Object.keys(LAYOUTS_OF[kind]);
+      if (layouts.length < 2) {
+        return {
+          label: localize(hass, `${kind}.name`),
+          config: { type: `custom:${type}`, device },
+        };
+      }
+      return layouts.map((layout) => ({
         label: localize(hass, `editor.layout.${layout}` as TranslationKey),
         config: { type: `custom:${type}`, layout, device },
       }));

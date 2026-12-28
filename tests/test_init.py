@@ -50,6 +50,7 @@ async def test_devices_and_entities(hass, freezer, light):
         DAYLIGHT,
         "sensor.kitchen_state",
         "select.kitchen_overlay",
+        "select.kitchen_correct_moment",
         *(f"number.kitchen_{moment}_level" for moment in ("dawn", "day", "dusk", "night")),
     }
     assert [state(hass, entity_id) for entity_id in (MOMENT, REASON, DAYLIGHT)] == [

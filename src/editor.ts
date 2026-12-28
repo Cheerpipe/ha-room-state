@@ -1,7 +1,7 @@
 /** The visual editor of both cards: a native form. */
 import { css, html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
-import { CONTROL_EDITOR } from "./control/config";
+import { CONTROL_EDITOR, upgradeConfig } from "./control/config";
 import {
   fieldHelper,
   fieldLabel,
@@ -86,6 +86,10 @@ abstract class RoomEditor extends LitElement {
 
 class ControlEditor extends RoomEditor {
   protected readonly kind = "control";
+
+  override setConfig(config: RoomConfig): void {
+    super.setConfig(upgradeConfig(config));
+  }
 }
 
 class HistoryEditor extends RoomEditor {

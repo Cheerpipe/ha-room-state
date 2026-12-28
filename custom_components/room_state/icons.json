@@ -23,6 +23,9 @@
           "dusk": "mdi:weather-sunset-down",
           "night": "mdi:weather-night"
         }
+      },
+      "correct_moment": {
+        "default": "mdi:clock-edit-outline"
       }
     },
     "sensor": {

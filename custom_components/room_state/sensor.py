@@ -44,23 +44,23 @@ class StateSensor(UnitEntity, SensorEntity):
     def native_value(self) -> str | None:
         """Return the state."""
         in_force = self.unit.overlay_in_force
-        return in_force[0].name if in_force else self.unit.moment
+        return in_force.name if in_force else self.unit.moment
 
     @property
     def icon(self) -> str | None:
         """Return the icon chosen for the overlay."""
         in_force = self.unit.overlay_in_force
-        return in_force[0].icon if in_force else None
+        return in_force.icon if in_force else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell where the state comes from and when it ends by itself."""
-        in_force = self.unit.overlay_in_force
-        until = in_force[1].until if in_force else None
+        ending = self.unit.ending
+        until = ending.until if ending else None
         return {
             "source": self.unit.source,
             "until": dt_util.utc_from_timestamp(until) if until else None,
-            "until_next_moment": bool(in_force and in_force[1].until_next_moment),
+            "until_moment": ending.until_moment if ending else None,
         }
 
 

@@ -6,7 +6,7 @@
  * - `entity`: the state of the room, the context that native selectors need.
  */
 import { mdiGestureTap, mdiPalette, mdiTextShort } from "@mdi/js";
-import { CONTROL_LAYOUTS, CONTROL_TYPE, MOMENT_MODES } from "./control/config";
+import { CONTROL_LAYOUTS, CONTROL_TYPE } from "./control/config";
 import {
   APPEARANCES,
   DOMAIN,
@@ -32,6 +32,10 @@ export const LAYOUTS_OF: Record<Kind, Layouts> = {
   history: HISTORY_LAYOUTS,
 };
 
+/** Nobody has to choose, nor write, the only one. */
+const hasLayouts = (kind: Kind): boolean =>
+  Object.keys(LAYOUTS_OF[kind]).length > 1;
+
 export const kindOf = (type: string): Kind =>
   type === `custom:${CONTROL_TYPE}` ? "control" : "history";
 
@@ -42,7 +46,7 @@ export interface FormData extends RoomConfig {
 
 /** What each option is when nobody chose it. */
 const DEFAULTS: Record<Kind, Record<string, string>> = {
-  control: { appearance: "card", moment: "hidden" },
+  control: { appearance: "card" },
   history: { appearance: "card", range: "day" },
 };
 
@@ -58,7 +62,7 @@ export const toForm = (
   return {
     ...DEFAULTS[kind],
     ...config,
-    layout: layoutOf(layouts, config),
+    ...(hasLayouts(kind) ? { layout: layoutOf(layouts, config) } : {}),
     displayed_elements: displayedElements(layouts, config),
     entity: roomEntities(hass, config.device).state,
   };
@@ -89,7 +93,7 @@ export const fromForm = (
     if (config[option] === value) delete config[option];
   }
   // With another layout, the list still has the elements of the old one.
-  if (config.layout === layoutOf(layouts, previous)) {
+  if (layoutOf(layouts, config) === layoutOf(layouts, previous)) {
     for (const element of elementsOf(layouts, config)) {
       const shown = displayed_elements.includes(element);
       if (shown === shownByDefault(layouts, config, element)) {
@@ -147,7 +151,6 @@ export const formSchema = (
   const controls: FormSchema[] =
     kind === "control"
       ? [
-          toggle("moment", MOMENT_MODES),
           {
             name: "overlays",
             selector: {
@@ -172,21 +175,25 @@ export const formSchema = (
       required: true,
       selector: { device: { filter: { integration: DOMAIN } } },
     },
-    {
-      name: "layout",
-      required: true,
-      selector: {
-        select: {
-          mode: "box",
-          box_max_columns: 3,
-          options: Object.keys(layouts).map((value) => ({
-            value,
-            label: text(`editor.layout.${value}`),
-            image: layoutImage(value),
-          })),
-        },
-      },
-    },
+    ...(hasLayouts(kind)
+      ? [
+          {
+            name: "layout",
+            required: true,
+            selector: {
+              select: {
+                mode: "box",
+                box_max_columns: 3,
+                options: Object.keys(layouts).map((value) => ({
+                  value,
+                  label: text(`editor.layout.${value}`),
+                  image: layoutImage(value),
+                })),
+              },
+            },
+          },
+        ]
+      : []),
     ...controls,
     {
       name: "content",
@@ -283,7 +290,7 @@ export const fieldLabel = (
   return localize(hass, `editor.${key}` as TranslationKey);
 };
 
-const HELPERS = ["moment", "overlays"];
+const HELPERS = ["overlays"];
 
 export const fieldHelper = (
   hass: HomeAssistant,

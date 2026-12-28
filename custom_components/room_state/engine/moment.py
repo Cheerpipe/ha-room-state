@@ -44,6 +44,22 @@ class Reason(StrEnum):
 
 _MORNING = (Moment.NIGHT, Moment.DAWN, Moment.DAY)
 _AFTERNOON = (Moment.DAY, Moment.DUSK, Moment.NIGHT)
+_PLACES = {Moment.DUSK: -2, Moment.NIGHT: -1, Moment.DAWN: 0, Moment.DAY: 1}
+
+
+def position(moment: Moment, half_day: int) -> int:
+    """Return where a moment is in a count of all moments, four per day."""
+    place = _PLACES[moment]
+    if half_day % 2 and place < 0:
+        place += 4
+    return half_day // 2 * 4 + place
+
+
+def next_position(target: Moment, now: int) -> int:
+    """Return the position where a moment starts the next time."""
+    return now + ((_PLACES[target] - now) % 4 or 4)
+
+
 _LIGHT_REASONS = {
     LightSource.ROOM: Reason.ROOM_LIGHT,
     LightSource.ESTIMATED: Reason.ESTIMATED_LIGHT,

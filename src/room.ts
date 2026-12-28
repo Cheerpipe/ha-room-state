@@ -1,12 +1,23 @@
 /** What the integration says about a room, ready to be drawn. */
 import type { RoomConfig } from "./elements";
 import { isUsable, roomEntities, stateOf, type RoomEntities } from "./entities";
-import { formatTime, startOfDay, resolveTimeZone } from "./ha/format";
+import { formatTime, resolveTimeZone } from "./ha/format";
 import type { HassEntity, HomeAssistant } from "./ha/types";
-import { localize } from "./localize/localize";
+import { localize, type TranslationKey } from "./localize/localize";
 
 export const AUTO = "auto";
-const AUTO_ICON = "mdi:brightness-auto";
+export const HOME = "home";
+const MODE_ICONS: Record<string, string> = {
+  [AUTO]: "mdi:brightness-auto",
+  [HOME]: "mdi:home-outline",
+};
+
+/** When an overlay ends. Empty if it stays until it is taken off. */
+export interface End {
+  moment?: string;
+  time?: Date;
+  hours?: number;
+}
 
 /** Something a room can be at: an overlay, or a moment of the day. */
 export interface Option {
@@ -27,9 +38,18 @@ export interface Room {
   unavailable: boolean;
   /** What the room is at. */
   current: Option;
-  /** Where it comes from and how long it lasts. */
-  info: string;
-  /** Auto and the overlays. */
+  /** Whom the state comes from, unless it was put on the room itself. */
+  origin: { icon: string; text: string } | undefined;
+  /** What was put on the room, if it is not what it goes back to. */
+  chosen: Option | undefined;
+  end: End | undefined;
+  /** The end, in words. */
+  ends: string;
+  /** The end of what the home has, for a room that follows it. */
+  homeEnd: End | undefined;
+  /** Whom the room can follow: the home, or its own light. */
+  follow: Option[];
+  /** The overlays of the user. */
   overlays: Option[];
   /** The moments, to hold one by hand. */
   pins: Option[];
@@ -58,54 +78,79 @@ export const describer = (
       id,
       isMoment,
       name: stateObj ? hass.formatEntityState(stateObj, id) : id,
-      icon: id === AUTO ? AUTO_ICON : (appearance[id]?.icon ?? undefined),
+      icon: MODE_ICONS[id] ?? appearance[id]?.icon ?? undefined,
       color: appearance[id]?.color ?? undefined,
     };
   };
 };
 
-/** The time, if it was today: "21:40" says little about another day. */
-const timeToday = (hass: HomeAssistant, date: Date): string | undefined => {
-  const start = startOfDay(new Date(), resolveTimeZone(hass)).getTime();
-  const day = date.getTime() - start;
-  return day >= 0 && day < 24 * 3600_000 ? formatTime(hass, date) : undefined;
+/** The time, if it is less than a day away: it can't be another. */
+const timeSoon = (hass: HomeAssistant, date: Date): string | undefined =>
+  date.getTime() - Date.now() < 24 * 3600_000
+    ? formatTime(hass, date)
+    : undefined;
+
+const readEnd = ({ attributes }: HassEntity): End => ({
+  moment: (attributes.until_moment as string | null) ?? undefined,
+  time: attributes.until ? new Date(attributes.until as string) : undefined,
+});
+
+export const endText = (
+  hass: HomeAssistant,
+  { moment, time }: End,
+  current?: string,
+): string => {
+  if (time) {
+    return localize(hass, "card.until", {
+      time:
+        timeSoon(hass, time) ??
+        new Intl.DateTimeFormat(hass.locale.language, {
+          weekday: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: resolveTimeZone(hass),
+        }).format(time),
+    });
+  }
+  if (!moment) return localize(hass, "card.until_removed");
+  // At night, "until night" would read as if it were over.
+  const again = moment === current ? "until_next" : "until";
+  return localize(
+    hass,
+    (moment === "next"
+      ? "card.until_next_moment"
+      : `card.${again}_${moment}`) as TranslationKey,
+  );
 };
 
-const readInfo = (
+/** Nothing if it was put on the room itself: its button already says so. */
+const readOrigin = (
   hass: HomeAssistant,
   stateObj: HassEntity,
   momentObj: HassEntity | undefined,
-  overlayObj: HassEntity | undefined,
-): string => {
-  const { source, until, until_next_moment } = stateObj.attributes;
-  if (source === "moment") {
-    const how = localize(
-      hass,
-      momentObj?.attributes.corrected ? "card.corrected" : "card.automatic",
-    );
-    const time = timeToday(hass, new Date(stateObj.last_changed));
-    return time ? localize(hass, "card.since", { how, time }) : how;
-  }
-  const end = until ? new Date(until as string) : undefined;
-  const ends = end
-    ? localize(hass, "card.until", {
-        time:
-          timeToday(hass, end) ??
-          new Intl.DateTimeFormat(hass.locale.language, {
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-            timeZone: resolveTimeZone(hass),
-          }).format(end),
-      })
-    : localize(
+  mode: string | undefined,
+  pinned: boolean,
+): Room["origin"] => {
+  const { source } = stateObj.attributes;
+  if (mode === HOME) {
+    return {
+      icon: MODE_ICONS[HOME],
+      text: localize(
         hass,
-        until_next_moment ? "card.until_next_moment" : "card.until_removed",
-      );
-  // A room without an overlay of its own shows the one of the home.
-  return source === "home" && overlayObj?.state === AUTO
-    ? localize(hass, "card.from_home", { ends })
-    : ends;
+        source !== "home"
+          ? "card.auto_from_home"
+          : pinned
+            ? "card.pinned_by_home"
+            : "card.from_home",
+      ),
+    };
+  }
+  if (source !== "moment") return undefined;
+  const corrected = Boolean(momentObj?.attributes.corrected);
+  return {
+    icon: MODE_ICONS[AUTO],
+    text: localize(hass, corrected ? "card.corrected" : "card.automatic"),
+  };
 };
 
 export const readRoom = (
@@ -125,6 +170,10 @@ export const readRoom = (
     }),
   );
   const usable = isUsable(stateObj.state);
+  const mode = overlayObj?.state;
+  const resting = !usable || mode === overlayObj?.attributes.returns_to;
+  const homeEnd = readEnd(stateObj);
+  const ends = endText(hass, homeEnd, momentObj?.state);
   return {
     entities,
     stateObj,
@@ -141,8 +190,26 @@ export const readRoom = (
           isMoment: false,
           selected: true,
         },
-    info: usable ? readInfo(hass, stateObj, momentObj, overlayObj) : "",
-    overlays: all.filter((option) => !option.isMoment),
+    origin: usable
+      ? readOrigin(
+          hass,
+          stateObj,
+          momentObj,
+          mode,
+          describe(stateObj.state).isMoment,
+        )
+      : undefined,
+    chosen: resting ? undefined : all.find(({ selected }) => selected),
+    end: resting ? undefined : readEnd(stateObj),
+    homeEnd:
+      mode === HOME &&
+      stateObj.attributes.source === "home" &&
+      (homeEnd.moment || homeEnd.time)
+        ? homeEnd
+        : undefined,
+    ends,
+    follow: all.filter(({ id }) => MODE_ICONS[id]),
+    overlays: all.filter(({ id, isMoment }) => !isMoment && !MODE_ICONS[id]),
     pins: all.filter((option) => option.isMoment),
     moments: ((momentObj?.attributes.options ?? []) as string[]).map((id) => ({
       ...describe(id),

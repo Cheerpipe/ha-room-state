@@ -126,6 +126,7 @@ async def test_add_overlay(hass):
     flow = await subentries.async_init((entry.entry_id, "overlay"), context={"source": SOURCE_USER})
     for name, error in (
         ("Auto", "name_not_allowed"),
+        ("Home", "name_not_allowed"),
         ("night", "name_not_allowed"),
         ("unknown", "name_not_allowed"),
         (" ", "name_not_allowed"),
@@ -134,6 +135,10 @@ async def test_add_overlay(hass):
     ):
         result = await subentries.async_configure(flow["flow_id"], {"name": name})
         assert result["errors"] == {"name": error}, name
+    result = await subentries.async_configure(
+        flow["flow_id"], {"name": "Film", "minutes": 120, "until_moment": "dawn"}
+    )
+    assert result["errors"] == {"base": "two_ends"}
     result = await subentries.async_configure(
         flow["flow_id"],
         {"name": " Film ", "icon": "mdi:movie", "color": [255, 0, 16], "minutes": 120},
@@ -167,7 +172,7 @@ async def test_rename_overlay_in_use(hass):
 
     hass.config_entries.async_remove_subentry(entry, "overlay_sleep")
     await hass.async_block_till_done()
-    assert state(hass, "select.kitchen_overlay") == "auto"
+    assert state(hass, "select.kitchen_overlay") == "home"
 
 
 async def test_colors_of_the_moments_keep_the_time_of_day(hass, freezer, light):

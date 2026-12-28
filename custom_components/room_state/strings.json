@@ -236,7 +236,7 @@
               "name": "Advanced",
               "description": "Leave the sun heights and the minutes empty to use those of the home.",
               "data": {
-                "inherit_home": "Follow the overlay of the home",
+                "inherit_home": "Go back to the home",
                 "combine": "With several sensors, use",
                 "sun_high": "Always day from this sun height",
                 "sun_night_max": "No night above this sun height",
@@ -244,7 +244,7 @@
                 "confirm_minutes": "Minutes a change must last"
               },
               "data_description": {
-                "inherit_home": "Shows it while the room has none of its own.",
+                "inherit_home": "Without an overlay the room is at Home. Otherwise, it is at Auto.",
                 "combine": "How several readings become one.",
                 "sun_high": "Even with the curtains closed.",
                 "sun_night_max": "However dark it is.",
@@ -292,7 +292,7 @@
               "name": "Advanced",
               "description": "Leave the sun heights and the minutes empty to use those of the home.",
               "data": {
-                "inherit_home": "Follow the overlay of the home",
+                "inherit_home": "Go back to the home",
                 "combine": "With several sensors, use",
                 "sun_high": "Always day from this sun height",
                 "sun_night_max": "No night above this sun height",
@@ -300,7 +300,7 @@
                 "confirm_minutes": "Minutes a change must last"
               },
               "data_description": {
-                "inherit_home": "Shows it while the room has none of its own.",
+                "inherit_home": "Without an overlay the room is at Home. Otherwise, it is at Auto.",
                 "combine": "How several readings become one.",
                 "sun_high": "Even with the curtains closed.",
                 "sun_night_max": "However dark it is.",
@@ -353,12 +353,14 @@
             "name": "Name",
             "icon": "Icon",
             "color": "Color",
-            "minutes": "Minutes it lasts"
+            "minutes": "Minutes it lasts",
+            "until_moment": "Until this moment"
           },
           "data_description": {
             "name": "Automations read this name. If you change it, change it there too.",
             "color": "For the cards that show this overlay.",
-            "minutes": "Leave empty for it to stay until it is taken off."
+            "minutes": "Empty: time does not end it.",
+            "until_moment": "Empty: no moment ends it. Use this or the minutes, not both."
           }
         },
         "reconfigure": {
@@ -368,18 +370,21 @@
             "name": "Name",
             "icon": "Icon",
             "color": "Color",
-            "minutes": "Minutes it lasts"
+            "minutes": "Minutes it lasts",
+            "until_moment": "Until this moment"
           },
           "data_description": {
             "name": "Automations read this name. If you change it, change it there too.",
             "color": "For the cards that show this overlay.",
-            "minutes": "Leave empty for it to stay until it is taken off."
+            "minutes": "Empty: time does not end it.",
+            "until_moment": "Empty: no moment ends it. Use this or the minutes, not both."
           }
         }
       },
       "error": {
         "name_not_allowed": "This name is reserved or too long. Choose another one.",
-        "name_taken": "Another overlay already has this name."
+        "name_taken": "Another overlay already has this name.",
+        "two_ends": "Choose either the minutes or a moment, not both."
       }
     }
   },
@@ -402,6 +407,7 @@
       "overlay": {
         "name": "Overlay",
         "state": {
+          "home": "Home",
           "auto": "Auto",
           "dawn": "Dawn",
           "day": "Day",
@@ -411,7 +417,23 @@
         "state_attributes": {
           "appearance": {
             "name": "Appearance"
+          },
+          "returns_to": {
+            "name": "Goes back to",
+            "state": {
+              "home": "Home",
+              "auto": "Auto"
+            }
           }
+        }
+      },
+      "correct_moment": {
+        "name": "Correct moment",
+        "state": {
+          "dawn": "Dawn",
+          "day": "Day",
+          "dusk": "Dusk",
+          "night": "Night"
         }
       }
     },
@@ -436,8 +458,8 @@
           "until": {
             "name": "Until"
           },
-          "until_next_moment": {
-            "name": "Until the next moment"
+          "until_moment": {
+            "name": "Until this moment"
           }
         }
       },
@@ -497,7 +519,7 @@
       "message": "The sun heights must be in order: always night, no night above, always day."
     },
     "two_ends": {
-      "message": "Choose either a duration or the next moment as the end, not both."
+      "message": "Choose either a duration or a moment, not both."
     },
     "unknown_overlay": {
       "message": "{unit} has no overlay called {overlay}. It can use: {options}."
@@ -529,9 +551,9 @@
           "name": "Duration",
           "description": "When empty, it lasts what the overlay is set to. With 0 it stays until it is taken off."
         },
-        "until_next_moment": {
-          "name": "Until the next moment",
-          "description": "Takes it off when the moment of that room changes."
+        "until_moment": {
+          "name": "Until this moment",
+          "description": "Takes it off when the room gets to that moment. If the room does not use it, the one after it."
         }
       }
     },
@@ -586,6 +608,15 @@
         "little": "Yes, a little light is enough for me",
         "normal": "Yes",
         "much": "Yes, I need a lot of light"
+      }
+    },
+    "until_moment": {
+      "options": {
+        "next": "The next moment",
+        "dawn": "Dawn",
+        "day": "Day",
+        "dusk": "Dusk",
+        "night": "Night"
       }
     }
   }

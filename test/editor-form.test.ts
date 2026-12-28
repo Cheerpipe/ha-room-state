@@ -27,15 +27,13 @@ const edit = (
 describe("editor", () => {
   it("leaves alone what nobody changes", () => {
     const configs: RoomConfig[] = [
-      { type, layout: "buttons", device: ROOM },
+      { type, device: ROOM },
       {
         type,
-        layout: "disc",
         device: ROOM,
         name: "Mine",
-        moment: "visible",
         overlays: ["Sleep"],
-        show_labels: true,
+        show_labels: false,
         uix: { style: "ha-card { color: red; }" },
         grid_options: { columns: 6 },
       },
@@ -44,28 +42,21 @@ describe("editor", () => {
   });
 
   it("writes only what differs from the default", () => {
-    const config: RoomConfig = { type, layout: "buttons", device: ROOM };
+    const config: RoomConfig = { type, device: ROOM };
     const shown = toForm(hass, "control", config).displayed_elements;
     const hidden = edit(config, {
       displayed_elements: shown.filter((element) => element !== "info"),
-      moment: "collapsed",
     });
-    expect(hidden).toEqual({
-      ...config,
-      show_info: false,
-      moment: "collapsed",
-    });
-    expect(
-      edit(hidden, { displayed_elements: shown, moment: "hidden" }),
-    ).toEqual(config);
+    expect(hidden).toEqual({ ...config, show_info: false });
+    expect(edit(hidden, { displayed_elements: shown })).toEqual(config);
     expect(edit(config, { overlays: [], name: "" })).toEqual(config);
   });
 
   it("does not turn the defaults of a layout into options", () => {
-    const config: RoomConfig = { type, layout: "buttons", device: ROOM };
-    expect(edit(config, { layout: "disc" })).toEqual({
+    const config: RoomConfig = { type, layout: "bar", device: ROOM };
+    expect(edit(config, { layout: "log" }, "history")).toEqual({
       ...config,
-      layout: "disc",
+      layout: "log",
     });
   });
 
@@ -74,7 +65,6 @@ describe("editor", () => {
     const { selector } = schema.find(({ name }) => name === "overlays")!;
     const { options } = (selector as { select: { options: object[] } }).select;
     expect(options.map((item) => (item as { value: string }).value)).toEqual([
-      "auto",
       "Sleep",
       "Away",
       "Guests",
@@ -118,7 +108,9 @@ describe("translations", () => {
   });
 
   it("falls back to the language without region, and to English", () => {
-    expect(localize({ language: "es-419" }, "card.more")).toBe("Más");
-    expect(localize({ language: "ja" }, "card.more")).toBe("More");
+    expect(localize({ language: "es-419" }, "card.no_limit")).toBe(
+      "Sin límite",
+    );
+    expect(localize({ language: "ja" }, "card.no_limit")).toBe("No limit");
   });
 });

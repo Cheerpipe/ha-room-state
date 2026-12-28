@@ -5,7 +5,7 @@ import type { HomeAssistant } from "../src/ha/types";
 export const HOME = "home-1";
 export const ROOM = "room-1";
 
-const OPTIONS = ["auto", "Sleep", "Away", "Guests", "Movie"];
+const OVERLAYS = ["Sleep", "Away", "Guests", "Movie"];
 const MOMENTS = ["dawn", "day", "dusk", "night"];
 const APPEARANCE = {
   dawn: { icon: null, color: "#f4a259" },
@@ -33,6 +33,7 @@ const stateObj = (
 /** Entity IDs are renamed on purpose: only the registry identifies them. */
 const entitiesOf = (
   prefix: string,
+  isHome: boolean,
 ): [string, string, string, Record<string, unknown>?][] => [
   [`sensor.${prefix}_a`, "state", "night", { source: "moment" }],
   [`sensor.${prefix}_b`, "moment", "night", { options: MOMENTS }],
@@ -41,8 +42,16 @@ const entitiesOf = (
   [
     `select.${prefix}_e`,
     "overlay",
-    "auto",
-    { options: [...OPTIONS, ...MOMENTS], appearance: APPEARANCE },
+    isHome ? "auto" : "home",
+    {
+      options: [
+        ...(isHome ? ["auto"] : ["home", "auto"]),
+        ...OVERLAYS,
+        ...MOMENTS,
+      ],
+      returns_to: isHome ? "auto" : "home",
+      appearance: APPEARANCE,
+    },
   ],
   [`number.${prefix}_f`, "level_dawn", "5"],
   [`number.${prefix}_g`, "level_day", "30"],
@@ -61,7 +70,10 @@ export const makeHass = (changes: Changes = {}): HomeAssistant => {
     [HOME, "casa"],
     [ROOM, "pieza"],
   ]) {
-    for (const [id, translation_key, state, attributes] of entitiesOf(prefix)) {
+    for (const [id, translation_key, state, attributes] of entitiesOf(
+      prefix,
+      device === HOME,
+    )) {
       states[id] = stateObj(id, state, attributes);
       entities[id] = {
         entity_id: id,

@@ -64,6 +64,7 @@ from .const import (
     CONF_SUN_HIGH,
     CONF_SUN_LOW,
     CONF_SUN_NIGHT_MAX,
+    CONF_UNTIL_MOMENT,
     DOMAIN,
     DONT_SUGGEST,
     MAX_LUX,
@@ -72,7 +73,7 @@ from .const import (
 )
 from .engine.light import Combine
 from .engine.moment import CONFIRM_SECONDS, Moment, RuleError, SunLimits
-from .engine.overlay import AUTO
+from .engine.overlay import AUTO, HOME, NEXT
 from .engine.suggest import Need, SuggestError
 from .history import Suggestion, async_suggest
 from .settings import colors_in_use, levels_in_use, read_settings
@@ -84,7 +85,13 @@ DEFAULT_OVERLAYS: dict[str, dict[str, Any]] = {
     "manual": {CONF_ICON: "mdi:hand-back-right-outline", CONF_COLOR: [0, 121, 107]},
     "always_on": {CONF_ICON: "mdi:infinity", CONF_COLOR: [168, 74, 0]},
 }
-RESERVED_NAMES = {AUTO, STATE_UNAVAILABLE, STATE_UNKNOWN, *(moment.value for moment in Moment)}
+RESERVED_NAMES = {
+    AUTO,
+    HOME,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    *(moment.value for moment in Moment),
+}
 MAX_NAME_LENGTH = 50
 LAMP_DOMAINS = [LIGHT_DOMAIN, SWITCH_DOMAIN]
 
@@ -181,6 +188,13 @@ OVERLAY_SCHEMA = probatio.Schema(
         probatio.Optional(CONF_ICON): IconSelector(),
         probatio.Optional(CONF_COLOR): ColorRGBSelector(),
         probatio.Optional(CONF_MINUTES): _number(1, 10080, UnitOfTime.MINUTES, 1),
+        probatio.Optional(CONF_UNTIL_MOMENT): SelectSelector(
+            SelectSelectorConfig(
+                options=[NEXT, *(moment.value for moment in Moment)],
+                translation_key=CONF_UNTIL_MOMENT,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        ),
     }
 )
 DEFAULT_ADVANCED = {
@@ -479,6 +493,8 @@ class OverlaySubentryFlow(ConfigSubentryFlow):
             return name, data, {CONF_NAME: "name_not_allowed"}
         if name.casefold() in taken:
             return name, data, {CONF_NAME: "name_taken"}
+        if data.get(CONF_MINUTES) and data.get(CONF_UNTIL_MOMENT):
+            return name, data, {"base": "two_ends"}
         return name, data, {}
 
 

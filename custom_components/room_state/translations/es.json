@@ -236,7 +236,7 @@
               "name": "Avanzado",
               "description": "Deja vacíos las alturas del sol y los minutos para usar los del Hogar.",
               "data": {
-                "inherit_home": "Seguir el overlay del Hogar",
+                "inherit_home": "Volver al Hogar",
                 "combine": "Con varios sensores, usar",
                 "sun_high": "Siempre Día desde esta altura del sol",
                 "sun_night_max": "Sin Noche sobre esta altura del sol",
@@ -244,7 +244,7 @@
                 "confirm_minutes": "Minutos que debe durar un cambio"
               },
               "data_description": {
-                "inherit_home": "Se muestra mientras la habitación no tenga uno propio.",
+                "inherit_home": "Al quitar un overlay, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
                 "combine": "Cómo se unen varias lecturas en una.",
                 "sun_high": "Aunque las cortinas estén cerradas.",
                 "sun_night_max": "Por oscuro que esté.",
@@ -292,7 +292,7 @@
               "name": "Avanzado",
               "description": "Deja vacíos las alturas del sol y los minutos para usar los del Hogar.",
               "data": {
-                "inherit_home": "Seguir el overlay del Hogar",
+                "inherit_home": "Volver al Hogar",
                 "combine": "Con varios sensores, usar",
                 "sun_high": "Siempre Día desde esta altura del sol",
                 "sun_night_max": "Sin Noche sobre esta altura del sol",
@@ -300,7 +300,7 @@
                 "confirm_minutes": "Minutos que debe durar un cambio"
               },
               "data_description": {
-                "inherit_home": "Se muestra mientras la habitación no tenga uno propio.",
+                "inherit_home": "Al quitar un overlay, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
                 "combine": "Cómo se unen varias lecturas en una.",
                 "sun_high": "Aunque las cortinas estén cerradas.",
                 "sun_night_max": "Por oscuro que esté.",
@@ -353,12 +353,14 @@
             "name": "Nombre",
             "icon": "Ícono",
             "color": "Color",
-            "minutes": "Minutos que dura"
+            "minutes": "Minutos que dura",
+            "until_moment": "Hasta que llegue"
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
             "color": "Para las tarjetas que muestran este overlay.",
-            "minutes": "Déjalo vacío para que siga hasta que lo quites."
+            "minutes": "Vacío: no termina por tiempo.",
+            "until_moment": "Vacío: no termina con un momento. Usa este o los minutos, no ambos."
           }
         },
         "reconfigure": {
@@ -368,18 +370,21 @@
             "name": "Nombre",
             "icon": "Ícono",
             "color": "Color",
-            "minutes": "Minutos que dura"
+            "minutes": "Minutos que dura",
+            "until_moment": "Hasta que llegue"
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
             "color": "Para las tarjetas que muestran este overlay.",
-            "minutes": "Déjalo vacío para que siga hasta que lo quites."
+            "minutes": "Vacío: no termina por tiempo.",
+            "until_moment": "Vacío: no termina con un momento. Usa este o los minutos, no ambos."
           }
         }
       },
       "error": {
         "name_not_allowed": "Este nombre está reservado o es muy largo. Elige otro.",
-        "name_taken": "Ya hay otro overlay con este nombre."
+        "name_taken": "Ya hay otro overlay con este nombre.",
+        "two_ends": "Elige los minutos o un momento, no los dos."
       }
     }
   },
@@ -402,6 +407,7 @@
       "overlay": {
         "name": "Overlay",
         "state": {
+          "home": "Hogar",
           "auto": "Auto",
           "dawn": "Amanecer",
           "day": "Día",
@@ -411,7 +417,23 @@
         "state_attributes": {
           "appearance": {
             "name": "Aspecto"
+          },
+          "returns_to": {
+            "name": "Vuelve a",
+            "state": {
+              "home": "Hogar",
+              "auto": "Auto"
+            }
           }
+        }
+      },
+      "correct_moment": {
+        "name": "Corregir momento",
+        "state": {
+          "dawn": "Amanecer",
+          "day": "Día",
+          "dusk": "Ocaso",
+          "night": "Noche"
         }
       }
     },
@@ -436,8 +458,8 @@
           "until": {
             "name": "Hasta"
           },
-          "until_next_moment": {
-            "name": "Hasta el próximo momento"
+          "until_moment": {
+            "name": "Hasta que llegue"
           }
         }
       },
@@ -497,7 +519,7 @@
       "message": "Las alturas del sol deben ir en orden: siempre Noche, sin Noche, siempre Día."
     },
     "two_ends": {
-      "message": "Elige como término una duración o el próximo momento, no los dos."
+      "message": "Elige una duración o un momento, no los dos."
     },
     "unknown_overlay": {
       "message": "{unit} no tiene un overlay llamado {overlay}. Puede usar: {options}."
@@ -529,9 +551,9 @@
           "name": "Duración",
           "description": "Si está vacía, dura lo que el overlay tenga configurado. Con 0 sigue hasta que lo quites."
         },
-        "until_next_moment": {
-          "name": "Hasta el próximo momento",
-          "description": "Lo quita cuando cambia el momento de esa habitación."
+        "until_moment": {
+          "name": "Hasta que llegue",
+          "description": "Lo quita cuando ese momento llega a la habitación. Si no lo usa, termina en el que sigue."
         }
       }
     },
@@ -586,6 +608,15 @@
         "little": "Sí, me basta con poca luz",
         "normal": "Sí",
         "much": "Sí, necesito mucha luz"
+      }
+    },
+    "until_moment": {
+      "options": {
+        "next": "El próximo momento",
+        "dawn": "Amanecer",
+        "day": "Día",
+        "dusk": "Ocaso",
+        "night": "Noche"
       }
     }
   }

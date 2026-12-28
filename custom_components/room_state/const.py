@@ -36,6 +36,10 @@ CONF_COLORS: Final = "colors"
 """Section with the color of each moment, keyed by moment."""
 
 CONF_MINUTES: Final = "minutes"
+CONF_UNTIL_MOMENT: Final = "until_moment"
+
+TAKES_OVERLAYS: Final = 1
+"""Feature that keeps the actions away from the select that corrects the moment."""
 
 MAX_LUX: Final = 200_000
 

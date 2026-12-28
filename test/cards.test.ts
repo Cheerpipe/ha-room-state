@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../src/room-state-cards";
 import type { RoomStateCard } from "../src/control/card";
-import type { ControlConfig } from "../src/control/config";
-import { ringAngles } from "../src/control/disc";
+import { upgradeConfig, type ControlConfig } from "../src/control/config";
+import { around, progress, stretchesTo, wayOf } from "../src/control/scene";
 import type { RoomStateHistoryCard } from "../src/history/card";
 import type { HistoryConfig } from "../src/history/config";
 import type { HomeAssistant } from "../src/ha/types";
-import { HOME, makeHass, ROOM } from "./hass";
+import { makeHass, ROOM, type Changes } from "./hass";
 
 type Card = RoomStateCard | RoomStateHistoryCard;
 
@@ -37,81 +37,265 @@ const click = async (card: Card, selector: string) => {
 
 beforeEach(() => document.body.replaceChildren());
 
+/** The circle, in a card that is 400 pixels wide. */
+const grab = (card: Card): HTMLElement => {
+  const orb = all(card, ".orb")[0];
+  orb.setPointerCapture = vi.fn();
+  orb.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, 400, 168);
+  return orb;
+};
+
+/** A finger that takes the circle along the card. */
+const drag = async (
+  card: Card,
+  to: number,
+  end: "pointerup" | "pointercancel" = "pointerup",
+  from = 340,
+) => {
+  const orb = grab(card);
+  const send = (type: string, clientX: number) =>
+    orb.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1 }));
+  send("pointerdown", from);
+  send("pointermove", (from + to) / 2);
+  send("pointermove", to);
+  await card.updateComplete;
+  const during = text(card, ".state");
+  send(end, to);
+  await card.updateComplete;
+  return during;
+};
+
+const calls = (hass: HomeAssistant) => vi.mocked(hass.callService).mock.calls;
+
 describe("control card", () => {
-  it.each(["buttons", "disc"] as const)(
-    "draws the %s layout",
-    async (layout) => {
-      const card = await mount({ layout, show_labels: true });
-      expect(text(card)).toContain("Bedroom");
-      expect(text(card)).toContain("Night");
-      expect(text(card)).toMatch(/Automatic, since \d/);
-      expect(text(card)).not.toContain("Time of day");
-    },
-  );
-
-  it("puts an overlay on the room", async () => {
-    const hass = makeHass();
-    const card = await mount({}, hass);
-    expect(text(card, ".options .label")).toBe("Auto | Sleep | Away | More");
-    await click(card, '[data-option="Sleep"]');
-    expect(hass.callService).toHaveBeenCalledWith(
-      "select",
-      "select_option",
-      { option: "Sleep" },
-      { entity_id: "select.pieza_e" },
+  it("shows the state, whom it comes from and all that it can be", async () => {
+    const card = await mount({});
+    expect(text(card, ".name")).toBe("Bedroom");
+    expect(text(card, ".state")).toBe("Night");
+    expect(text(card, ".follow .label")).toBe("Home | Auto");
+    expect(text(card, ".overlays .label")).toBe(
+      "Sleep | Away | Guests | Movie",
     );
+    expect(text(card, ".stop .label")).toBe("Dawn | Day | Dusk | Night");
+    expect(all(card, ".until")).toHaveLength(0);
   });
 
-  it("keeps the rest behind a button, and closes it after choosing", async () => {
-    const hass = makeHass();
-    const card = await mount({ overlays: ["Movie", "Gone", "auto"] }, hass);
-    expect(text(card, ".options .label")).toBe("Movie | Auto | More");
-    await click(card, ".more");
-    expect(text(card, ".rest .label")).toBe("Sleep | Away | Guests");
-    expect(text(card, ".pins .label")).toBe("Dawn | Day | Dusk | Night");
-    await click(card, '.pins [data-option="day"]');
-    expect(hass.callService).toHaveBeenCalledOnce();
-    expect(all(card, ".panel")).toHaveLength(0);
+  it.each([
+    [{}, "Auto inherited from the home"],
+    [
+      { "sensor.pieza_a": ["Sleep", { source: "home" }] },
+      "Inherited from the home",
+    ],
+    [{ "sensor.pieza_a": ["day", { source: "home" }] }, "Pinned by the home"],
+    [{ "select.pieza_e": ["auto"] }, "Auto"],
+    [
+      {
+        "select.pieza_e": ["auto"],
+        "sensor.pieza_b": ["night", { corrected: true }],
+      },
+      "Auto, corrected by hand",
+    ],
+    [
+      {
+        "select.pieza_e": ["Sleep"],
+        "sensor.pieza_a": ["Sleep", { source: "room" }],
+      },
+      "",
+    ],
+  ] as [Changes, string][])("says who decides (%#)", async (changes, says) => {
+    expect(text(await mount({}, makeHass(changes)), ".origin")).toBe(says);
   });
 
-  it("shows on the last button the option it hides", async () => {
-    const hass = makeHass({ "select.pieza_e": ["Movie"] });
-    const card = await mount({}, hass);
-    expect(text(card, ".more.selected .label")).toBe("Movie");
-  });
-
-  it("only shows the time of day if asked to", async () => {
-    const hass = makeHass();
-    const collapsed = await mount({ moment: "collapsed" }, hass);
-    expect(all(collapsed, "ha-control-select")).toHaveLength(0);
-    await click(collapsed, ".moment-toggle");
-    const select = all(collapsed, "ha-control-select")[0];
-    select.dispatchEvent(
-      new CustomEvent("value-changed", { detail: { value: "day" } }),
-    );
-    expect(hass.callService).toHaveBeenCalledWith(
-      "room_state",
-      "correct_moment",
-      { moment: "day" },
-      { entity_id: "select.pieza_e" },
-    );
-    const disc = await mount({ moment: "visible", layout: "disc" }, hass);
-    expect(all(disc, ".arc-button")).toHaveLength(4);
-  });
-
-  it("tells an overlay of the home from one of the room", async () => {
-    const state: [string, object] = ["Sleep", { source: "home" }];
+  it("puts an overlay or a moment on the room, once", async () => {
     const hass = makeHass({
-      "sensor.pieza_a": state as never,
-      "sensor.casa_a": state as never,
-      "select.casa_e": ["Sleep"],
+      "select.pieza_e": ["Sleep"],
+      "sensor.pieza_a": ["Sleep", { source: "room" }],
     });
-    expect(text(await mount({}, hass))).toContain(
-      "From the home. Until you take it off",
+    const card = await mount({}, hass);
+    await click(card, '[data-option="Sleep"]');
+    expect(hass.callService).not.toHaveBeenCalled();
+    for (const option of ["Away", "day", "home", "auto"]) {
+      await click(card, `[data-option="${option}"]`);
+      expect(hass.callService).toHaveBeenLastCalledWith(
+        "select",
+        "select_option",
+        { option },
+        { entity_id: "select.pieza_e" },
+      );
+    }
+  });
+
+  it("tells what was chosen from what the home has on", async () => {
+    const card = await mount(
+      {},
+      makeHass({ "sensor.pieza_a": ["Sleep", { source: "home" }] }),
     );
-    expect(text(await mount({ device: HOME }, hass))).not.toContain(
-      "From the home",
+    expect(text(card, ".selected .label")).toBe("Home");
+    expect(text(card, ".inherited .label")).toBe("Sleep");
+  });
+
+  it("shows the overlays that were asked for, in order", async () => {
+    const card = await mount({ overlays: ["Movie", "Gone", "Sleep"] });
+    expect(text(card, ".overlays .label")).toBe("Movie | Sleep");
+    const old = await mount({ overlays: ["auto"] });
+    expect(all(old, ".overlays .option")).toHaveLength(4);
+  });
+
+  it("holds the moment where the circle is dropped", async () => {
+    const hass = makeHass();
+    const card = await mount({}, hass);
+    expect(await drag(card, 160)).toBe("Day");
+    expect(calls(hass)).toEqual([
+      [
+        "select",
+        "select_option",
+        { option: "day" },
+        { entity_id: "select.pieza_e" },
+      ],
+    ]);
+  });
+
+  it("changes nothing if the drag is interrupted or goes nowhere", async () => {
+    const hass = makeHass();
+    const card = await mount({}, hass);
+    expect(await drag(card, 160, "pointercancel")).toBe("Day");
+    expect(text(card, ".state")).toBe("Night");
+    await drag(card, 330);
+    expect(calls(hass)).toEqual([]);
+  });
+
+  it("follows one finger, and ignores the others", async () => {
+    const hass = makeHass();
+    const card = await mount({}, hass);
+    const opened = vi.fn();
+    card.addEventListener("hass-action", opened);
+    const orb = grab(card);
+    const send = (type: string, clientX: number, pointerId: number) =>
+      orb.dispatchEvent(new PointerEvent(type, { clientX, pointerId }));
+    send("pointerdown", 340, 1);
+    send("pointermove", 160, 1);
+    send("pointerdown", 160, 2);
+    send("pointermove", 60, 2);
+    send("pointerup", 60, 2);
+    send("pointerup", 160, 1);
+    expect(calls(hass).map(([, , data]) => data)).toEqual([{ option: "day" }]);
+    expect(opened).not.toHaveBeenCalled();
+  });
+
+  it("drops the circle on the room as it is by then", async () => {
+    const at = (moment: string) =>
+      makeHass({
+        "select.pieza_e": [moment],
+        "sensor.pieza_a": [moment, { source: "room" }],
+      });
+    const card = await mount({}, at("day"));
+    const orb = grab(card);
+    const send = (type: string, clientX: number) =>
+      orb.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1 }));
+    send("pointerdown", 160);
+    send("pointermove", 240);
+    // Somebody else takes it to the night, and the finger comes back.
+    const later = at("night");
+    card.hass = later;
+    await card.updateComplete;
+    send("pointermove", 160);
+    send("pointerup", 160);
+    expect(calls(later).map(([, , data]) => data)).toEqual([{ option: "day" }]);
+  });
+
+  it("lets the popup close if it is taken out during a drag", async () => {
+    const card = await mount({});
+    const popup = document.createElement("div");
+    document.body.append(popup);
+    popup.append(card);
+    await card.updateComplete;
+    const stopped = vi.fn();
+    popup.addEventListener("slider-interaction-stop", stopped);
+    const orb = grab(card);
+    const send = (type: string, clientX: number) =>
+      orb.dispatchEvent(
+        new PointerEvent(type, {
+          clientX,
+          pointerId: 1,
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    send("pointerdown", 340);
+    send("pointermove", 160);
+    card.remove();
+    expect(stopped).toHaveBeenCalledOnce();
+    // Back in the page, the mouse only passes over it.
+    popup.append(card);
+    send("pointermove", 60);
+    await card.updateComplete;
+    expect(all(card, ".dragging")).toHaveLength(0);
+  });
+
+  it("opens the details when the circle is only touched", async () => {
+    const card = await mount({});
+    const opened = vi.fn();
+    card.addEventListener("hass-action", opened);
+    await drag(card, 342);
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the popup that contains it still", async () => {
+    const card = await mount({});
+    const seen: string[] = [];
+    for (const type of [
+      "slider-interaction-start",
+      "slider-interaction-stop",
+      "touchstart",
+    ]) {
+      document.body.addEventListener(type, () => seen.push(type), {
+        once: true,
+      });
+    }
+    all(card, ".orb")[0].dispatchEvent(
+      new Event("touchstart", { bubbles: true, composed: true }),
     );
+    await drag(card, 160);
+    expect(seen).toEqual([
+      "slider-interaction-start",
+      "slider-interaction-stop",
+    ]);
+  });
+
+  it("changes when an overlay ends", async () => {
+    const hass = makeHass({
+      "select.pieza_e": ["Sleep"],
+      "sensor.pieza_a": ["Sleep", { source: "room", until_moment: "dawn" }],
+    });
+    const card = await mount({}, hass);
+    expect(all(card, "button.until")[0].title).toBe("Until dawn");
+    expect(all(card, ".stop.end")[0].dataset.option).toBe("dawn");
+    expect(text(card, "ha-dropdown-item")).toBe(
+      "No limit | 1 hour | 2 hours | 4 hours | Until dawn | Until day | Until dusk",
+    );
+    const choose = (value: string) =>
+      all(card, "ha-dropdown")[0].dispatchEvent(
+        new CustomEvent("wa-select", { detail: { item: { value } } }),
+      );
+    choose("dawn");
+    expect(hass.callService).not.toHaveBeenCalled();
+    ["none", "2", "dusk"].forEach(choose);
+    expect(calls(hass).map(([, , data]) => data)).toEqual([
+      { overlay: "Sleep", duration: { hours: 0 } },
+      { overlay: "Sleep", duration: { hours: 2 } },
+      { overlay: "Sleep", until_moment: "dusk" },
+    ]);
+  });
+
+  it("shows the end of what the home has on, without a menu", async () => {
+    const card = await mount(
+      {},
+      makeHass({
+        "sensor.pieza_a": ["Away", { source: "home", until_moment: "dawn" }],
+      }),
+    );
+    expect(all(card, ".until.fixed")[0].title).toBe("Until dawn");
+    expect(all(card, "ha-dropdown")).toHaveLength(0);
   });
 
   it("survives a room that is unavailable or gone", async () => {
@@ -121,21 +305,93 @@ describe("control card", () => {
       "select.pieza_e": ["unavailable"],
     });
     const card = await mount({}, hass);
-    expect(all(card, ".option:not([disabled])")).toHaveLength(0);
+    expect(all(card, ".option:not([disabled]), .stop:not([disabled])")).toEqual(
+      [],
+    );
+    await drag(card, 160);
+    expect(calls(hass)).toEqual([]);
     const gone = await mount({ device: "other" });
     expect(all(gone, "hui-warning")).toHaveLength(1);
   });
 
-  it("rejects options that don't exist", async () => {
+  it("takes the options of version 0.0.4, and rejects unknown ones", async () => {
+    const old = { layout: "disc", moment: "visible", show_labels: false };
+    expect(upgradeConfig({ type: "x", ...old, device: ROOM })).toEqual({
+      type: "x",
+      device: ROOM,
+    });
+    const card = await mount(old as never);
+    expect(text(card, ".state")).toBe("Night");
     await expect(mount({ layout: "pie" as never })).rejects.toThrow("layout");
-    await expect(mount({ moment: "yes" as never })).rejects.toThrow("moment");
+    await expect(mount({ overlays: "Sleep" as never })).rejects.toThrow(
+      "overlays",
+    );
   });
 
-  it("puts the day at the top of the ring", () => {
-    expect(ringAngles(["dawn", "day", "dusk", "night"])).toEqual([
-      -180, -90, 0, 90,
+  it("grows with a popup, unless it has a number of rows", async () => {
+    const card = await mount({});
+    const grows = async (layout?: string, rows?: number | string) => {
+      card.setConfig({
+        type: "custom:room-state-card",
+        device: ROOM,
+        grid_options: { rows },
+      } as never);
+      card.layout = layout;
+      await card.updateComplete;
+      return card.hasAttribute("auto-height");
+    };
+    expect(await grows()).toBe(false);
+    expect(await grows("grid")).toBe(true);
+    expect(await grows("grid", "auto")).toBe(true);
+    expect(await grows("grid", 8)).toBe(false);
+  });
+});
+
+describe("way of the sun", () => {
+  const MOMENTS = ["dawn", "day", "dusk", "night"];
+  const at = (time: string) => Date.parse(`2026-12-27T${time}Z`);
+  const sun = {
+    next_dawn: "2026-12-28T06:00:00Z",
+    next_rising: "2026-12-28T07:00:00Z",
+    next_setting: "2026-12-27T19:00:00Z",
+    next_dusk: "2026-12-27T20:00:00Z",
+  };
+
+  it("is highest by day and lowest at night", () => {
+    const { places, level } = wayOf(400);
+    const levels = MOMENTS.map((id) => Math.round(level(places[id])));
+    expect(levels).toEqual([38, 16, 38, 60]);
+  });
+
+  it("goes around the moments, and on to the next day", () => {
+    expect(around([0, 100], [15, 50], 5)).toEqual([
+      [0, 10],
+      [20, 45],
+      [55, 100],
     ]);
-    expect(ringAngles(["day", "night"])).toEqual([-90, 90]);
+    expect(stretchesTo(62, 85)).toEqual([[62, 85]]);
+    expect(stretchesTo(85, 15)).toEqual([
+      [85, 100],
+      [0, 15],
+    ]);
+  });
+
+  it("tells how much of a moment has gone", () => {
+    const gone = (moment: string, time: string, of = sun as object) =>
+      progress(MOMENTS, moment, of as Record<string, unknown>, at(time));
+    expect(gone("day", "13:00:00")).toBe(0.5);
+    // The light of the room went down before the sun did.
+    expect(gone("dusk", "18:00:00")).toBe(0);
+    // Or it is still up after sunset.
+    const later = { ...sun, next_setting: "2026-12-28T19:00:00Z" };
+    expect(gone("day", "19:10:00", later)).toBe(1);
+    expect(gone("day", "19:50:00", later)).toBe(1);
+    expect(gone("day", "13:00:00", {})).toBe(0);
+    // With two moments: the day came early, or is late to end.
+    const two = (time: string, next_rising: string, next_dusk: string) =>
+      progress(["day", "night"], "day", { next_rising, next_dusk }, at(time));
+    expect(two("06:50:00", "2026-12-27T07:00Z", "2026-12-27T20:00Z")).toBe(0);
+    expect(two("21:00:00", "2026-12-28T07:00Z", "2026-12-28T20:00Z")).toBe(1);
   });
 });
 
@@ -243,7 +499,11 @@ describe("catalog", () => {
     const suggested = cards.map((card) =>
       card.getEntitySuggestion!(hass, "sensor.pieza_a"),
     );
-    expect(suggested.map((list) => (list as object[]).length)).toEqual([2, 3]);
+    expect(suggested[0]).toEqual({
+      label: "Room State: control",
+      config: { type: "custom:room-state-card", device: ROOM },
+    });
+    expect(suggested[1]).toHaveLength(3);
     expect(cards[0].getEntitySuggestion!(hass, "sensor.lux")).toBeNull();
   });
 });

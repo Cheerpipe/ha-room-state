@@ -21,7 +21,7 @@ Cada habitación, y también el Hogar, tiene tres capas:
 El **Estado** es el primero que exista de esta lista:
 
 1. El overlay de la habitación.
-2. El overlay del Hogar, si la habitación lo hereda.
+2. El overlay del Hogar, si la habitación está en **Hogar**.
 3. El momento de la habitación.
 
 ### Momentos
@@ -32,12 +32,14 @@ El **Estado** es el primero que exista de esta lista:
 
 ### Overlays
 
-- La lista es una sola, para el Hogar y todas las habitaciones. Cada overlay tiene nombre, ícono, color y una duración opcional, y se crea con "Agregar overlay".
-- **Auto** es fijo y significa "sin overlay".
+- La lista es una sola, para el Hogar y todas las habitaciones. Cada overlay tiene nombre, ícono, color y un término opcional, y se crea con "Agregar overlay".
+- **Hogar** y **Auto** son fijos y dicen a quién sigue la habitación cuando no tiene overlay. En Hogar muestra lo que tenga el Hogar y, si no tiene nada, su propio momento. En Auto muestra su propio momento, tenga lo que tenga el Hogar. El Hogar solo tiene Auto.
+- Así se puede dejar toda la casa en Noche y una sola habitación en Auto. También se puede poner Auto por un rato.
 - Vienen creados **Sueño**, **Ausente**, **Manual** y **Siempre activo**. Se pueden renombrar o borrar.
 - También se puede fijar a mano cualquier momento activado en esa habitación. El momento real no cambia.
 - Si el Hogar queda fijo en un momento que la habitación no usa, la habitación muestra Noche en vez de Amanecer y Día en vez de Ocaso.
-- Poner un overlay reemplaza al anterior. Al quitarlo o vencer, vuelve a verse el momento real.
+- Poner un overlay reemplaza al anterior. Al quitarlo o vencer, la habitación vuelve a Hogar, o a Auto si así está en sus ajustes.
+- Un overlay puede terminar a una hora o al llegar un momento de esa habitación. Si la habitación se lo salta o no lo usa, termina en el que sigue. Pedir "hasta la noche" siendo de noche es hasta la próxima.
 - El overlay y su vencimiento sobreviven a un reinicio.
 
 La integración no sabe qué significa cada overlay. Por ejemplo, exigir que sea de noche para poner Sueño es una condición de la automatización que lo pone.
@@ -152,8 +154,8 @@ Una entrada para el Hogar y una subentrada por habitación y por overlay.
 | Dónde | Básico | Avanzado |
 |---|---|---|
 | **Hogar** | Sensores exteriores (opcional), momentos opcionales, umbrales, colores de los momentos | Límites del sol, minutos de confirmación |
-| **Habitación** | Área, sensores de luz (0 o más), luces que los afectan, momentos opcionales, umbrales | Heredar el overlay del Hogar, forma de combinar sensores, valores propios en vez de los del Hogar |
-| **Overlay** | Nombre, ícono, color (opcional), minutos que dura (opcional) | |
+| **Habitación** | Área, sensores de luz (0 o más), luces que los afectan, momentos opcionales, umbrales | Si vuelve a Hogar o a Auto, forma de combinar sensores, valores propios en vez de los del Hogar |
+| **Overlay** | Nombre, ícono, color (opcional), minutos que dura o momento en que termina (opcional) | |
 
 - Un sensor puede usarse en varias habitaciones. Los umbrales son de la habitación, no del sensor.
 - Al elegir el área, el formulario ya trae sus luces y sensores de luz.
@@ -169,9 +171,10 @@ Cada habitación es un dispositivo asociado a su área. El Hogar es otro disposi
 
 | Entidad | Tipo | Notas |
 |---|---|---|
-| Estado | `sensor` | Atributos: `source` (`room`, `home` o `moment`), `until` y `until_next_moment` |
+| Estado | `sensor` | Atributos: `source` (`room`, `home` o `moment`), `until` y `until_moment` |
 | Momento | `sensor` | Solo lectura |
-| Overlay | `select` | Incluye Auto. Atributo `appearance`: ícono y color de cada opción, para las tarjetas |
+| Overlay | `select` | Incluye Hogar (en las habitaciones) y Auto. Atributos para las tarjetas: `appearance`, con el ícono y color de cada opción, y `returns_to`, a qué vuelve |
+| Corregir momento | `select` | Categoría configuración, en la página del dispositivo. Hace lo mismo que `correct_moment` |
 | Umbrales | `number` | "Nivel de…", uno por momento activado, categoría configuración. Se aplican al instante, sin recargar |
 | Luz natural | `sensor` | Diagnóstico, en lux. Atributos: `sensors` y `not_responding`, los que no tienen lectura |
 | Motivo | `sensor` | Diagnóstico: qué regla decidió |
@@ -182,8 +185,8 @@ Los valores del Momento son claves fijas en inglés (`dawn`, `day`, `dusk`, `nig
 
 | Acción | Datos | Efecto |
 |---|---|---|
-| `room_state.set_overlay` | `overlay`, `duration` o `until_next_moment` | Pone un overlay o fija un momento. Sin término, dura lo configurado en el overlay |
-| `room_state.clear_overlay` | `only` (opcional) | Lo quita. Con `only`, solo si es ese overlay |
+| `room_state.set_overlay` | `overlay`, `duration` o `until_moment` | Pone un overlay, fija un momento o deja la habitación en `home` o `auto`. Sin término, dura lo configurado en el overlay |
+| `room_state.clear_overlay` | `only` (opcional) | Lo quita. Con `only`, solo si es ese overlay. La habitación vuelve a Hogar o a Auto |
 | `room_state.correct_moment` | `moment` | Corrige un error hasta que la luz o el sol lleven a otro momento |
 
 Se pueden dirigir a un área, un dispositivo o la entidad Overlay.

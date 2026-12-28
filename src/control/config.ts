@@ -1,51 +1,56 @@
 /** The options of the card that changes the state of a room. */
 import type { Layouts, RoomConfig } from "../elements";
+import type { Option } from "../room";
 
 export const CONTROL_TYPE = "room-state-card";
 export const CONTROL_EDITOR = `${CONTROL_TYPE}-editor`;
 
-export const MOMENT_MODES = ["hidden", "collapsed", "visible"] as const;
-export type MomentMode = (typeof MOMENT_MODES)[number];
-
 export interface ControlConfig extends RoomConfig {
-  layout?: "buttons" | "disc";
-  /** The control that changes the time of day. */
-  moment?: MomentMode;
-  /** The overlays with a button of their own, in order. */
+  layout?: "horizon";
+  /** The overlays to show, in order. */
   overlays?: string[];
 }
 
+/** There is only one, so nobody has to choose it. */
 export const CONTROL_LAYOUTS: Layouts = {
-  buttons: {
-    icon: true,
+  horizon: {
     name: true,
     state: true,
     info: true,
+    until: true,
     labels: true,
-    more: true,
-    pins: true,
-  },
-  disc: {
-    name: true,
-    icon: true,
-    state: true,
-    info: true,
-    labels: false,
-    more: true,
-    pins: true,
   },
 };
 
-/** How many buttons fit in the first row, with one for the rest. */
-const BUTTONS = 3;
+const OLD_LAYOUTS = ["buttons", "disc"];
+const OLD_OPTIONS = ["moment", "show_icon", "show_more", "show_pins"];
 
-/** The overlays with a button, from those the room has. */
-export const mainOverlays = (
-  config: ControlConfig,
-  overlays: string[],
-): string[] =>
-  config.overlays?.length
-    ? config.overlays.filter((id) => overlays.includes(id))
-    : config.layout === "disc"
-      ? overlays
-      : overlays.slice(0, BUTTONS);
+/** Leaves out what version 0.0.4 had, for its cards to keep working. */
+export const upgradeConfig = <Config extends RoomConfig>(
+  config: Config,
+): Config => {
+  if (!config) return config;
+  const old = OLD_LAYOUTS.includes(config.layout as string);
+  return Object.fromEntries(
+    Object.entries(config).filter(
+      ([key]) =>
+        !OLD_OPTIONS.includes(key) &&
+        // The names on the buttons were off by default in one of them.
+        !(old && (key === "layout" || key === "show_labels")),
+    ),
+  ) as Config;
+};
+
+/**
+ * The overlays to show, in order. All of them, unless some that still exist
+ * were chosen: the list of version 0.0.4 could have nothing but `auto`.
+ */
+export const shownOverlays = (
+  { overlays = [] }: ControlConfig,
+  all: Option[],
+): Option[] => {
+  const chosen = overlays.flatMap(
+    (id) => all.find((option) => option.id === id) ?? [],
+  );
+  return chosen.length ? chosen : all;
+};

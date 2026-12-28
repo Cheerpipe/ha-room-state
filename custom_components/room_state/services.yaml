@@ -12,9 +12,11 @@ set_overlay:
       selector:
         duration:
           enable_day: true
-    until_next_moment:
+    until_moment:
       selector:
-        boolean:
+        select:
+          translation_key: until_moment
+          options: [next, dawn, day, dusk, night]
 
 clear_overlay:
   target: *overlay_entities

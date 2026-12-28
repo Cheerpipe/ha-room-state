@@ -82,9 +82,11 @@ def light(hass: HomeAssistant) -> Callable[..., None]:
     return set_light
 
 
-async def setup_home(hass: HomeAssistant, *rooms: ConfigSubentry, **changes) -> MockConfigEntry:
+async def setup_home(
+    hass: HomeAssistant, *rooms: ConfigSubentry, overlays: dict = OVERLAYS, **changes
+) -> MockConfigEntry:
     """Set up a home."""
-    overlays = [
+    overlay_entries = [
         ConfigSubentry(
             data=MappingProxyType(data),
             subentry_id=f"overlay_{name.lower()}",
@@ -92,14 +94,14 @@ async def setup_home(hass: HomeAssistant, *rooms: ConfigSubentry, **changes) -> 
             title=name,
             unique_id=None,
         )
-        for name, data in OVERLAYS.items()
+        for name, data in overlays.items()
     ]
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="House",
         entry_id="house",
         options={**HOME, **changes},
-        subentries_data=[item.as_dict() for item in (*rooms, *overlays)],
+        subentries_data=[item.as_dict() for item in (*rooms, *overlay_entries)],
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)

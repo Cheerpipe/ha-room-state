@@ -19,19 +19,6 @@ const line = (d: string) =>
   `<path d="${d}" stroke="INK" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${STRONG}"/>`;
 
 const DRAWINGS: Record<string, string> = {
-  buttons:
-    circle(15, 17, 6, STRONG) +
-    rect(26, 11, 30, 4, STRONG) +
-    rect(26, 18, 42, 4, SOFT) +
-    [0, 1, 2, 3]
-      .map((i) => rect(8 + i * 20, 31, 17, 20, i ? SOFT : STRONG, 4))
-      .join(""),
-  disc:
-    `<circle cx="47" cy="23" r="16" stroke="INK" stroke-width="3" stroke-dasharray="21 4.1" stroke-dashoffset="10.5" opacity="${SOFT}"/>` +
-    circle(47, 23, 11, STRONG) +
-    [0, 1, 2, 3, 4]
-      .map((i) => circle(25 + i * 11, 49, 4, i ? SOFT : STRONG))
-      .join(""),
   bar:
     rect(8, 9, 20, 9, STRONG) +
     rect(30, 9, 38, 9, SOFT) +

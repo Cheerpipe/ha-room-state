@@ -223,13 +223,11 @@ export const barStyles = css`
       margin-top: var(--ha-space-1, 4px);
     }
     .tracks .plot {
-      flex: none;
-      height: var(--room-chart-height, 180px);
+      flex: 1 0 var(--room-chart-height, 180px);
       margin-top: var(--ha-space-4, 16px);
     }
     .fixed-height .tracks .plot {
       flex: 1 1 auto;
-      height: auto;
       min-height: 80px;
     }
     .drop {

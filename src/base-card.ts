@@ -83,6 +83,18 @@ export abstract class RoomCard<Config extends RoomConfig>
     );
   }
 
+  /** In a sections view the rows decide the height, unless `auto`. */
+  private get _fixedHeight(): boolean {
+    return typeof this._config?.grid_options?.rows === "number";
+  }
+
+  protected override willUpdate(_changed: PropertyValues): void {
+    this.toggleAttribute(
+      "auto-height",
+      this.layout === "grid" && !this._fixedHeight,
+    );
+  }
+
   protected abstract renderContent(room: Room): unknown;
 
   protected get layoutName(): string {
@@ -112,10 +124,7 @@ export abstract class RoomCard<Config extends RoomConfig>
         class=${classMap({
           [this.layoutName]: true,
           plain: config.appearance === "plain",
-          // In a sections view the rows decide the height, unless `auto`.
-          "fixed-height":
-            this.layout === "grid" &&
-            typeof config.grid_options?.rows === "number",
+          "fixed-height": this.layout === "grid" && this._fixedHeight,
           unavailable: room.unavailable,
         })}
         data-state=${room.stateObj.state}
@@ -198,6 +207,10 @@ export const baseStyles = css`
       display: block;
       height: 100%;
     }
+    /* A percentage of nothing would not let a popup make it taller. */
+    :host([auto-height]) {
+      height: auto;
+    }
     ha-card {
       --room-accent-color: var(--_accent, var(--primary-color));
       --room-card-color: var(
@@ -231,7 +244,6 @@ export const baseStyles = css`
       box-shadow: none;
       border-radius: 0;
     }
-    ha-card:has(ha-tile-container[focused]),
     ha-card:has(> .tap-area:focus-visible) {
       border-color: var(--room-accent-color);
       box-shadow:
@@ -296,7 +308,8 @@ export const baseStyles = css`
     @media (prefers-reduced-motion: reduce) {
       ha-card,
       ha-card * {
-        transition: none;
+        /* Or the rules with a class would win. */
+        transition: none !important;
       }
     }
   }

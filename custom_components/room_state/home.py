@@ -32,6 +32,7 @@ from .const import (
     CONF_ICON,
     CONF_LEVELS,
     CONF_MINUTES,
+    CONF_UNTIL_MOMENT,
     DOMAIN,
     SUBENTRY_OVERLAY,
     SUBENTRY_ROOM,
@@ -46,8 +47,25 @@ from .engine.light import (
     exterior_daylight,
     filter_room,
 )
-from .engine.moment import Decision, Moment, MomentTracker, TrackerState, decide
-from .engine.overlay import ActiveOverlay, Overlay, Source, inherited, pinned_moments
+from .engine.moment import (
+    Decision,
+    Moment,
+    MomentTracker,
+    TrackerState,
+    decide,
+    next_position,
+    position,
+)
+from .engine.overlay import (
+    AUTO,
+    HOME,
+    NEXT,
+    ActiveOverlay,
+    Overlay,
+    Source,
+    inherited,
+    pinned_moments,
+)
 from .engine.sun import SunPosition, sun_position
 from .issues import SensorWatch
 from .settings import Settings, colors_in_use, read_color, read_settings
@@ -97,8 +115,10 @@ class Unit:
             overlay.id: overlay
             for overlay in (*overlays, *pinned_moments(settings.moments, colors))
         }
-        active = ActiveOverlay(**stored["overlay"]) if stored.get("overlay") else None
-        self.active = active if active and active.id in self.overlays else None
+        self.modes = (HOME, AUTO) if home else (AUTO,)
+        active = _load_active(stored.get("overlay"))
+        known = active and active.id != self.rest and active.id in {*self.modes, *self.overlays}
+        self.active = active if known else None
         self.daylight = Daylight(None, LightSource.NONE)
         self.silent_sensors: list[str] = []
         self.decision: Decision | None = None
@@ -117,25 +137,48 @@ class Unit:
     @property
     def overlay(self) -> Overlay | None:
         """The overlay of this unit itself."""
-        return self.overlays[self.active.id] if self.active else None
+        return self.overlays.get(self.mode)
+
+    @property
+    def rest(self) -> str:
+        """What the unit goes back to when an overlay ends."""
+        return HOME if self.home and self.settings.inherit_home else AUTO
+
+    @property
+    def mode(self) -> str:
+        """What was chosen: an overlay, Auto or the home."""
+        return self.active.id if self.active else self.rest
+
+    @property
+    def position(self) -> int | None:
+        """Where the time of day is in the count of all moments."""
+        state = self.tracker.state
+        return position(state.moment, state.half_day) if state else None
 
     @property
     def source(self) -> Source:
         """Where the state comes from."""
-        if self.active:
+        if self.overlay:
             return Source.ROOM if self.home else Source.HOME
-        if self.home and self.settings.inherit_home and self.home.active:
+        if self.home and self.mode == HOME and self.home.active:
             return Source.HOME
         return Source.MOMENT
 
     @property
-    def overlay_in_force(self) -> tuple[Overlay, ActiveOverlay] | None:
+    def overlay_in_force(self) -> Overlay | None:
         """The overlay that the state shows, which may be the one of the home."""
-        if self.active:
-            return self.overlays[self.active.id], self.active
-        if self.source is Source.HOME and self.home and self.home.overlay and self.home.active:
-            return inherited(self.home.overlay, self.overlays), self.home.active
+        if self.overlay:
+            return self.overlay
+        if self.source is Source.HOME and self.home and self.home.overlay:
+            return inherited(self.home.overlay, self.overlays)
         return None
+
+    @property
+    def ending(self) -> ActiveOverlay | None:
+        """What says when the state changes by itself."""
+        if self.active:
+            return self.active
+        return self.home.active if self.home and self.source is Source.HOME else None
 
     def change_settings(self, settings: Settings) -> None:
         """Take new settings and work out the time of day afresh."""
@@ -144,14 +187,22 @@ class Unit:
 
     def update(self, now: float, sun: SunPosition, daylight: Daylight) -> None:
         """Work out the time of day, end the overlay if it is time, and tell the entities."""
-        before = self.moment
+        moment, before = self.moment, self.position
         self.daylight = daylight
         self.decision = decide(sun, daylight, self.settings.rules)
         self.tracker.update(now, sun.half_day, self.decision)
-        changed = before is not None and self.moment is not before
-        if self.active and self.active.is_over(now, changed):
-            self.active = None
+        position = self.position
+        if self.corrected and self.moment is moment:
+            # Kept by hand over noon or midnight, it is still the same one.
+            position = None
+        changed = None not in (before, position) and position != before
+        self.end_overlay(now, changed, position)
         self.notify()
+
+    def end_overlay(self, now: float, moment_changed: bool, position: int | None) -> None:
+        """Take the overlay off if it is time."""
+        if self.active and self.active.is_over(now, moment_changed, position):
+            self.active = None
 
     def notify(self) -> None:
         """Tell the entities."""
@@ -199,7 +250,8 @@ class Home:
                 subentry.title,
                 subentry.data.get(CONF_ICON),
                 subentry.data.get(CONF_MINUTES),
-                read_color(subentry.data.get(CONF_COLOR)),
+                color=read_color(subentry.data.get(CONF_COLOR)),
+                until_moment=subentry.data.get(CONF_UNTIL_MOMENT),
             )
             for subentry in self.entry.get_subentries_of_type(SUBENTRY_OVERLAY)
         ]
@@ -309,22 +361,28 @@ class Home:
     def async_set_overlay(
         self,
         unit: Unit,
-        overlay: Overlay | None,
+        mode: str | None,
         seconds: float | None = None,
-        until_next_moment: bool = False,
+        until_moment: str | None = None,
     ) -> None:
         """Put an overlay on a unit in place of the one it had, or take it off."""
         now = dt_util.utcnow().timestamp()
         until = now + seconds if seconds else None
-        unit.active = ActiveOverlay(overlay.id, until, until_next_moment) if overlay else None
+        ends_at = None
+        if until_moment and until_moment != NEXT and unit.position is not None:
+            ends_at = next_position(Moment(until_moment), unit.position)
+        rests = mode is None or mode == unit.rest
+        unit.active = None if rests else ActiveOverlay(mode, until, until_moment, ends_at)
         self._async_changed_by_hand(now)
 
     @callback
     def async_correct_moment(self, unit: Unit, moment: Moment) -> None:
         """Overrule the time of day of a unit until the rules move on."""
         if unit.decision:
+            now = dt_util.utcnow().timestamp()
             unit.tracker.correct(moment, unit.decision)
-            self._async_changed_by_hand(dt_util.utcnow().timestamp())
+            unit.end_overlay(now, False, unit.position)
+            self._async_changed_by_hand(now)
 
     @callback
     def _async_changed_by_hand(self, now: float) -> None:
@@ -475,6 +533,16 @@ def lamp_changed(old: State | None, new: State | None) -> bool:
     if old is None or new is None or not is_lit(new):
         return False
     return any(old.attributes.get(key) != new.attributes.get(key) for key in LAMP_ATTRIBUTES)
+
+
+def _load_active(stored: dict[str, Any] | None) -> ActiveOverlay | None:
+    if not stored:
+        return None
+    # Version 0.0.4 only knew the next moment.
+    stored = dict(stored)
+    if stored.pop("until_next_moment", False):
+        stored["until_moment"] = NEXT
+    return ActiveOverlay(**stored)
 
 
 def _load_filter(stored: dict[str, Any] | None) -> FilterState | None:
