@@ -35,7 +35,7 @@ La tarjeta es un paisaje: el cielo del momento en que está la habitación, o de
 - **Los overlays** están al lado. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
 - **Arriba a la derecha** está cuánto dura. Tócalo para cambiarlo: unas horas, hasta un momento o sin límite. El momento que lo termina lleva un anillo, y la línea llega hasta él.
 
-Bajo el estado, la tarjeta dice quién decide cuando no es la propia habitación: heredado del Hogar, fijado por el Hogar, o Auto.
+Bajo el estado, la tarjeta dice quién decide cuando no es la propia habitación: heredado del Hogar, fijado por el Hogar, o Auto. Si corregiste el momento a mano, también lo dice.
 
 Fijar un momento es un overlay: la habitación se queda ahí, haga lo que haga la luz, hasta que termine o lo quites. Si la luz se equivocó de momento, usa **Corregir momento** en la página del dispositivo. Después sigue cambiando solo con la luz.
 

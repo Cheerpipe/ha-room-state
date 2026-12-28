@@ -35,7 +35,7 @@ The card is a landscape: the sky of the moment the room is at, or of the color o
 - **The overlays** are next to them. The filled button is what you chose. The outlined one is what the home has on.
 - **Up on the right** is how long it lasts. Touch it to change it: some hours, until a moment, or no limit. The moment that ends it has a ring, and the line goes up to it.
 
-Under the state, the card says who decides when it is not the room itself: inherited from the home, pinned by the home, or Auto.
+Under the state, the card says who decides when it is not the room itself: inherited from the home, pinned by the home, or Auto. If you corrected the moment by hand, it says that too.
 
 Holding a moment is an overlay: the room stays there, whatever the light does, until it ends or you take it off. If the light got the moment wrong, use **Correct moment** on the page of the device instead. It keeps changing with the light afterwards.
 

@@ -11,6 +11,7 @@ export const en = {
   "card.from_home": "Inherited from the home",
   "card.pinned_by_home": "Pinned by the home",
   "card.auto_from_home": "Auto inherited from the home",
+  "card.corrected_from_home": "Inherited Auto, corrected by hand",
   "card.until_short": "Until",
   "card.now": "current moment",
   "card.follow": "Follow",

@@ -85,6 +85,11 @@ export const groundStyles = css`
       gap: 10px;
       background: var(--scene-near);
     }
+    /* With too few rows, the buttons that don't fit are a scroll away. */
+    .fixed-height .ground {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
     .follow {
       flex: var(--_follow) 1 0;
       min-width: 0;
@@ -197,6 +202,13 @@ export const groundStyles = css`
       .overlays > .option {
         flex-basis: calc(50% - 3.1px);
         padding-inline: 4px;
+      }
+      .fixed-height .ground {
+        padding-bottom: 8px;
+      }
+      .fixed-height .option {
+        min-height: 44px;
+        padding-block: 3px;
       }
     }
   }

@@ -83,6 +83,10 @@ describe("control card", () => {
   it.each([
     [{}, "Auto inherited from the home"],
     [
+      { "sensor.pieza_b": ["night", { corrected: true }] },
+      "Inherited Auto, corrected by hand",
+    ],
+    [
       { "sensor.pieza_a": ["Sleep", { source: "home" }] },
       "Inherited from the home",
     ],

@@ -132,13 +132,16 @@ const readOrigin = (
   pinned: boolean,
 ): Room["origin"] => {
   const { source } = stateObj.attributes;
+  const corrected = Boolean(momentObj?.attributes.corrected);
   if (mode === HOME) {
     return {
       icon: MODE_ICONS[HOME],
       text: localize(
         hass,
         source !== "home"
-          ? "card.auto_from_home"
+          ? corrected
+            ? "card.corrected_from_home"
+            : "card.auto_from_home"
           : pinned
             ? "card.pinned_by_home"
             : "card.from_home",
@@ -146,7 +149,6 @@ const readOrigin = (
     };
   }
   if (source !== "moment") return undefined;
-  const corrected = Boolean(momentObj?.attributes.corrected);
   return {
     icon: MODE_ICONS[AUTO],
     text: localize(hass, corrected ? "card.corrected" : "card.automatic"),

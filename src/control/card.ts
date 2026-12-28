@@ -79,6 +79,9 @@ export class RoomStateCard extends RoomCard<ControlConfig> {
           flex: 1;
           color: var(--scene-ink);
         }
+        .fixed-height .content {
+          min-height: 0;
+        }
         .head {
           position: relative;
           z-index: 1;
@@ -121,6 +124,9 @@ export class RoomStateCard extends RoomCard<ControlConfig> {
           white-space: nowrap;
         }
         @container (max-width: 259px) {
+          .origin span {
+            white-space: normal;
+          }
           .head {
             flex-wrap: wrap;
             padding: 12px 10px 16px;

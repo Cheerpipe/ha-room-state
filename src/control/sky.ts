@@ -168,7 +168,8 @@ export const skyStyles = css`
       flex: 1 0 168px;
     }
     .fixed-height .sky {
-      flex-shrink: 1;
+      /* It gives up its height before the buttons do. */
+      flex-shrink: 1000;
       min-height: 96px;
     }
     .sky > svg {

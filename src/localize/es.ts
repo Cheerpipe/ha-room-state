@@ -13,6 +13,7 @@ export const es: Record<TranslationKey, string> = {
   "card.from_home": "Heredado del Hogar",
   "card.pinned_by_home": "Fijado por el Hogar",
   "card.auto_from_home": "Auto heredado del Hogar",
+  "card.corrected_from_home": "Auto heredado, corregido a mano",
   "card.until_short": "Hasta",
   "card.now": "momento actual",
   "card.follow": "Seguir a",
