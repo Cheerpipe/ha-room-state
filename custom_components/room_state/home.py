@@ -117,6 +117,13 @@ class Unit:
         }
         self.modes = (HOME, AUTO) if home else (AUTO,)
         active = _load_active(stored.get("overlay"))
+        self.follows: str | None = stored.get("follows")
+        """Home or Auto, if a person chose other than the settings."""
+        if active and active.id in self.modes and not active.has_end:
+            # Until version 0.0.8 it was kept like an overlay.
+            self.follows, active = active.id, None
+        if self.follows not in self.modes or self.follows == self.usually_follows:
+            self.follows = None
         known = active and active.id != self.rest and active.id in {*self.modes, *self.overlays}
         self.active = active if known else None
         self.daylight = Daylight(None, LightSource.NONE)
@@ -140,9 +147,14 @@ class Unit:
         return self.overlays.get(self.mode)
 
     @property
-    def rest(self) -> str:
-        """What the unit goes back to when an overlay ends."""
+    def usually_follows(self) -> str:
+        """Home or Auto, as set in the settings."""
         return HOME if self.home and self.settings.inherit_home else AUTO
+
+    @property
+    def rest(self) -> str:
+        """What is under the overlay, and stays when it ends."""
+        return self.follows or self.usually_follows
 
     @property
     def mode(self) -> str:
@@ -179,6 +191,23 @@ class Unit:
         if self.active:
             return self.active
         return self.home.active if self.home and self.source is Source.HOME else None
+
+    def put(self, mode: str, active: ActiveOverlay) -> None:
+        """Put an overlay on top, or change what is under it.
+
+        Home and Auto stay for good, unless they have an end.
+        """
+        if mode not in self.modes:
+            self.active = active
+            return
+        if active.has_end:
+            if mode == self.rest:
+                # From now on, only for a while.
+                self.follows = None
+            self.active = active if mode != self.rest else None
+            return
+        self.follows = mode if mode != self.usually_follows else None
+        self.active = None
 
     def change_settings(self, settings: Settings) -> None:
         """Take new settings and work out the time of day afresh."""
@@ -367,12 +396,15 @@ class Home:
     ) -> None:
         """Put an overlay on a unit in place of the one it had, or take it off."""
         now = dt_util.utcnow().timestamp()
+        if mode is None:
+            unit.active = None
+            self._async_changed_by_hand(now)
+            return
         until = now + seconds if seconds else None
         ends_at = None
         if until_moment and until_moment != NEXT and unit.position is not None:
             ends_at = next_position(Moment(until_moment), unit.position)
-        rests = mode is None or mode == unit.rest
-        unit.active = None if rests else ActiveOverlay(mode, until, until_moment, ends_at)
+        unit.put(mode, ActiveOverlay(mode, until, until_moment, ends_at))
         self._async_changed_by_hand(now)
 
     @callback
@@ -451,6 +483,7 @@ class Home:
             unit.id: {
                 "tracker": _dump_state(unit.tracker.state),
                 "overlay": asdict(unit.active) if unit.active else None,
+                "follows": unit.follows,
                 "filters": {
                     sensor: asdict(sensor_filter.state)
                     for sensor, sensor_filter in unit.filters.items()

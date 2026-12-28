@@ -29,6 +29,8 @@ export const en = {
   "card.until_next_dusk": "Until next dusk",
   "card.until_next_night": "Until next night",
   "card.overlay": "Mode",
+  "card.take_off": "Take off {name}",
+  "card.goes_back": "Goes back to {name}",
   "card.pin": "Hold a moment",
   "card.no_room": "Choose a room",
   "card.device_not_found": "The room no longer exists",

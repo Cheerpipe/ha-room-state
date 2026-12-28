@@ -49,13 +49,17 @@ const optionIcon = ({ room }: ControlView, value: string) => {
       ></ha-icon>`;
 };
 
-/** "Until 22:13", "Until ☾" or a crossed timer: the icon says the rest. */
+/** From this width, in pixels, there is room for the name of the moment. */
+const WORDS = 400;
+
+/** "Until 22:13", "Until dawn", "Until ☾" or a crossed timer. */
 const renderEnd = (view: ControlView, end: End) => {
-  const { room, text } = view;
+  const { room, text, width } = view;
   if (end.time) return html`<span>${room.ends}</span>`;
   const value = valueOf(end);
   const known = room.moments.some(({ id }) => id === value);
-  if (end.moment && !known) return html`<span>${room.ends}</span>`;
+  if (end.moment && (!known || width >= WORDS))
+    return html`<span>${room.ends}</span>`;
   return html`
     ${end.moment ? html`<span>${text("card.until_short")}</span>` : nothing}
     ${optionIcon(view, value)}

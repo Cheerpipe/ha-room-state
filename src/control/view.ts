@@ -24,6 +24,7 @@ export interface ControlView {
   shows(element: string): boolean;
   text(key: TranslationKey, values?: Record<string, string>): string;
   setOverlay(id: string): void;
+  clearOverlay(): void;
   setEnd(end: End): void;
   grab(ev: PointerEvent): void;
 }

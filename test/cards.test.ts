@@ -116,8 +116,6 @@ describe("control card", () => {
       "sensor.pieza_a": ["Sleep", { source: "room" }],
     });
     const card = await mount({}, hass);
-    await click(card, '[data-option="Sleep"]');
-    expect(hass.callService).not.toHaveBeenCalled();
     for (const option of ["Away", "day", "home", "auto"]) {
       await click(card, `[data-option="${option}"]`);
       expect(hass.callService).toHaveBeenLastCalledWith(
@@ -127,6 +125,37 @@ describe("control card", () => {
         { entity_id: "select.pieza_e" },
       );
     }
+  });
+
+  it("takes a mode off when it is pressed again", async () => {
+    const hass = makeHass({
+      "select.pieza_e": ["Sleep", { returns_to: "auto" }],
+      "sensor.pieza_a": ["Sleep", { source: "room" }],
+    });
+    const card = await mount({}, hass);
+    expect(text(card, ".selected .label")).toBe("Sleep");
+    expect(text(card, ".under .label")).toBe("Auto");
+    await click(card, '[data-option="Sleep"]');
+    expect(calls(hass)).toEqual([
+      ["room_state", "clear_overlay", {}, { entity_id: "select.pieza_e" }],
+    ]);
+  });
+
+  it("offers an end for the Auto that is not the usual", async () => {
+    const auto = { returns_to: "auto", usually_follows: "home" };
+    const card = await mount(
+      {},
+      makeHass({ "select.pieza_e": ["auto", auto] }),
+    );
+    expect(all(card, ".until-menu")).toHaveLength(1);
+    expect(all(card, ".under")).toHaveLength(0);
+    const usual = await mount(
+      {},
+      makeHass({
+        "select.pieza_e": ["auto", { ...auto, usually_follows: "auto" }],
+      }),
+    );
+    expect(all(usual, ".until-menu")).toHaveLength(0);
   });
 
   it("tells what was chosen from what the home has on", async () => {

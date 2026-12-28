@@ -85,9 +85,74 @@ async def test_a_room_at_auto_ignores_the_home(hass, freezer):
 
     await act(hass, "set_overlay", overlay="Auto")
     await act(hass, "clear_overlay", only="Sleep")
-    assert state(hass, OVERLAY) == "auto"
     await act(hass, "clear_overlay")
+    assert state(hass, OVERLAY) == "auto"
+    await act(hass, "clear_overlay", only="auto")
     assert state(hass, OVERLAY) == "home"
+
+
+def under(hass):
+    return hass.states.get(OVERLAY).attributes["returns_to"]
+
+
+@pytest.mark.usefixtures("noon")
+async def test_auto_stays_under_a_mode(hass, freezer):
+    await act(hass, "set_overlay", HOME_OVERLAY, overlay="Away")
+    await act(hass, "set_overlay", overlay="auto")
+    await act(hass, "set_overlay", overlay="Sleep")
+    assert (state(hass, OVERLAY), under(hass)) == ("Sleep", "auto")
+    await act(hass, "clear_overlay")
+    assert (state(hass, OVERLAY), state(hass, STATE)) == ("auto", "day")
+
+    await act(hass, "set_overlay", overlay="Sleep", duration={"minutes": 5})
+    await advance(hass, freezer, 6)
+    assert (state(hass, OVERLAY), state(hass, STATE)) == ("auto", "day")
+
+    await act(hass, "set_overlay", overlay="Sleep")
+    await act(hass, "set_overlay", overlay="home")
+    assert (state(hass, OVERLAY), state(hass, STATE), under(hass)) == ("home", "Away", "home")
+
+
+@pytest.mark.usefixtures("noon")
+async def test_auto_and_home_for_a_while(hass, freezer):
+    # An end turns the Auto that was there for good into one for a while.
+    await act(hass, "set_overlay", overlay="auto")
+    await act(hass, "set_overlay", overlay="auto", duration={"minutes": 5})
+    assert (state(hass, OVERLAY), under(hass)) == ("auto", "home")
+    await advance(hass, freezer, 6)
+    assert state(hass, OVERLAY) == "home"
+
+    await act(hass, "set_overlay", overlay="auto")
+    await act(hass, "set_overlay", overlay="home", duration={"minutes": 5})
+    assert (state(hass, OVERLAY), under(hass)) == ("home", "auto")
+    await advance(hass, freezer, 6)
+    assert state(hass, OVERLAY) == "auto"
+
+
+async def test_auto_under_a_mode_survives_a_restart(hass, freezer, light):
+    freezer.move_to(NOON)
+    light(1000, 100)
+    entry = await setup_home(hass, room())
+    await act(hass, "set_overlay", overlay="auto")
+    await act(hass, "set_overlay", overlay="Sleep")
+    await hass.config_entries.async_reload(entry.entry_id)
+    assert (state(hass, OVERLAY), under(hass)) == ("Sleep", "auto")
+    await act(hass, "clear_overlay")
+    assert state(hass, OVERLAY) == "auto"
+
+
+async def test_auto_kept_by_version_0_0_8(hass, freezer, light, hass_storage):
+    freezer.move_to(NOON)
+    light(1000, 100)
+    entry = await setup_home(hass, room())
+    unit = next(iter(entry.runtime_data.rooms))
+    await hass.config_entries.async_unload(entry.entry_id)
+    stored = hass_storage[f"room_state.{entry.entry_id}"]["data"][unit]
+    del stored["follows"]
+    stored["overlay"] = {"id": "auto", "until": None, "until_moment": None, "until_position": None}
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (state(hass, OVERLAY), under(hass)) == ("auto", "auto")
 
 
 async def test_room_that_goes_back_to_auto(hass, freezer, light):
@@ -102,7 +167,7 @@ async def test_room_that_goes_back_to_auto(hass, freezer, light):
     )
     await act(hass, "set_overlay", overlay="home")
     assert (state(hass, STATE), source(hass), state(hass, OVERLAY)) == ("Away", "home", "home")
-    await act(hass, "clear_overlay")
+    await act(hass, "clear_overlay", only="home")
     assert (state(hass, STATE), state(hass, OVERLAY)) == ("day", "auto")
 
 

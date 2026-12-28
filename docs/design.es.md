@@ -35,12 +35,13 @@ El **Estado** es el primero que exista de esta lista:
 En el código, en las acciones y en los identificadores de las instalaciones anteriores a la 0.0.8 se llaman `overlay`.
 
 - La lista es una sola, para el Hogar y todas las habitaciones. Cada modo tiene nombre, ícono, color y un término opcional, y se crea con "Agregar modo".
-- **Hogar** y **Auto** son fijos y dicen a quién sigue la habitación cuando no tiene modo. En Hogar muestra lo que tenga el Hogar y, si no tiene nada, su propio momento. En Auto muestra su propio momento, tenga lo que tenga el Hogar. El Hogar solo tiene Auto.
+- **Hogar** y **Auto** son fijos y dicen a quién sigue la habitación. Siempre está puesto uno de los dos, también debajo de un modo. En Hogar muestra lo que tenga el Hogar y, si no tiene nada, su propio momento. En Auto muestra su propio momento, tenga lo que tenga el Hogar. El Hogar solo tiene Auto.
 - Así se puede dejar toda la casa en Noche y una sola habitación en Auto. También se puede poner Auto por un rato.
 - Vienen creados **Sueño**, **Ausente**, **Manual** y **Siempre activo**. Se pueden renombrar o borrar.
 - También se puede fijar a mano cualquier momento activado en esa habitación. El momento real no cambia.
 - Si el Hogar queda fijo en un momento que la habitación no usa, la habitación muestra Noche en vez de Amanecer y Día en vez de Ocaso.
-- Poner un modo reemplaza al anterior. Al quitarlo o vencer, la habitación vuelve a Hogar, o a Auto si así está en sus ajustes.
+- Poner un modo reemplaza al anterior, pero no cambia si la habitación sigue al Hogar o a su propia luz. Al quitarlo o vencer, eso es lo que queda.
+- Hogar y Auto también pueden ponerse por un rato, con término. Después vuelve el que estaba.
 - Un modo puede terminar a una hora o al llegar un momento de esa habitación. Si la habitación se lo salta o no lo usa, termina en el que sigue. Pedir "hasta la noche" siendo de noche es hasta la próxima.
 - El modo y su vencimiento sobreviven a un reinicio.
 
@@ -157,7 +158,7 @@ Una entrada para el Hogar y una subentrada por habitación y por modo.
 | Dónde | Básico | Avanzado |
 |---|---|---|
 | **Hogar** | Sensores exteriores (opcional), momentos opcionales, umbrales, colores de los momentos | Límites del sol, minutos de confirmación |
-| **Habitación** | Área, sensores de luz (0 o más), luces que los afectan, momentos opcionales, umbrales | Si vuelve a Hogar o a Auto, forma de combinar sensores, valores propios en vez de los del Hogar |
+| **Habitación** | Área, sensores de luz (0 o más), luces que los afectan, momentos opcionales, umbrales | Si parte en Hogar o en Auto, forma de combinar sensores, valores propios en vez de los del Hogar |
 | **Modo** | Nombre, ícono, color (opcional), minutos que dura o momento en que termina (opcional) | |
 
 - Un sensor puede usarse en varias habitaciones. Los umbrales son de la habitación, no del sensor.
@@ -176,7 +177,7 @@ Cada habitación es un dispositivo asociado a su área. El Hogar es otro disposi
 |---|---|---|
 | Estado | `sensor` | Atributos: `source` (`room`, `home` o `moment`), `until` y `until_moment` |
 | Momento | `sensor` | Solo lectura |
-| Modo | `select` | Incluye Hogar (en las habitaciones) y Auto. Atributos para las tarjetas: `appearance`, con el ícono y color de cada opción, y `returns_to`, a qué vuelve |
+| Modo | `select` | Incluye Hogar (en las habitaciones) y Auto. Atributos para las tarjetas: `appearance`, con el ícono y color de cada opción, `returns_to`, lo que queda debajo del modo, y `usually_follows`, lo que dicen los ajustes |
 | Corregir momento | `select` | Categoría configuración, en la página del dispositivo. Hace lo mismo que `correct_moment` |
 | Umbrales | `number` | "Nivel de…", uno por momento activado, categoría configuración. Se aplican al instante, sin recargar |
 | Luz natural | `sensor` | Diagnóstico, en lux. Atributos: `sensors` y `not_responding`, los que no tienen lectura |
@@ -189,7 +190,7 @@ Los valores del Momento son claves fijas en inglés (`dawn`, `day`, `dusk`, `nig
 | Acción | Datos | Efecto |
 |---|---|---|
 | `room_state.set_overlay` | `overlay`, `duration` o `until_moment` | Pone un modo, fija un momento o deja la habitación en `home` o `auto`. Sin término, dura lo configurado en el modo |
-| `room_state.clear_overlay` | `only` (opcional) | Lo quita. Con `only`, solo si es ese modo. La habitación vuelve a Hogar o a Auto |
+| `room_state.clear_overlay` | `only` (opcional) | Lo quita. Con `only`, solo si es ese modo. Queda Hogar o Auto, lo que hubiera debajo |
 | `room_state.correct_moment` | `moment` | Corrige un error hasta que la luz o el sol lleven a otro momento |
 
 Se pueden dirigir a un área, un dispositivo o la entidad Modo.

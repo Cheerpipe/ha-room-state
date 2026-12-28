@@ -31,6 +31,8 @@ export const es: Record<TranslationKey, string> = {
   "card.until_next_dusk": "Hasta el próximo ocaso",
   "card.until_next_night": "Hasta la próxima noche",
   "card.overlay": "Modo",
+  "card.take_off": "Quitar {name}",
+  "card.goes_back": "Después vuelve a {name}",
   "card.pin": "Fijar un momento",
   "card.no_room": "Elige una habitación",
   "card.device_not_found": "La habitación ya no existe",

@@ -31,8 +31,8 @@ The card is a landscape: the sky of the moment the room is at, or of the color o
 
 - **The big circle** is what the room is at. Drag it to a moment, or touch the moment, to hold the room there. Nothing changes until you let go. Touch the circle to see the details.
 - **The small circle** is the moment the light leads to, when the room is at something else.
-- **Home and Auto** say whom the room follows: the home, or its own light. The home only has Auto.
-- **The modes** are next to them. The filled button is what you chose. The outlined one is what the home has on.
+- **Home and Auto** say whom the room follows: the home, or its own light. The home only has Auto. While a mode is on, the one under it stays lit: the room goes back to it.
+- **The modes** are next to them. Press one to put it on, and again to take it off. The filled button is what you chose. The outlined one is what the home has on.
 - **Up on the right** is how long it lasts. Touch it to change it: some hours, until a moment, or no limit. The moment that ends it has a ring, and the line goes up to it.
 
 Under the state, the card says who decides when it is not the room itself: inherited from the home, pinned by the home, or Auto. If you corrected the moment by hand, it says that too.
@@ -157,7 +157,7 @@ Set `--option-color` and `--option-text-color` on any `.colored` element to chan
 | `[data-option="…"]` | Anything that stands for a mode or a moment. Modes go by their name; moments are `dawn`, `day`, `dusk` and `night` |
 | `.head`, `.name`, `.state`, `.origin`, `.until` | Top of the control |
 | `.sky`, `.orb`, `.stop`, `.stop.real`, `.stop.end`, `.way`, `.star`, `.cloud` | The sky: the big circle, the moments and the line |
-| `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited` | The buttons |
+| `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited`, `.option.under` | The buttons |
 | `.header`, `.name`, `.day`, `.ranges`, `.days-nav` | Header of the history |
 | `.strip.moments`, `.strip.overlays`, `.segment` | The strips |
 | `.plot`, `.line.daylight`, `.line.sensor`, `.area`, `.dot`, `.grid`, `.hours`, `.legend`, `.tooltip` | The curve |

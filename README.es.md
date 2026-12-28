@@ -40,7 +40,7 @@ Copia `custom_components/room_state` a la carpeta `custom_components` de tu conf
 | **Usar Amanecer / Usar Ocaso** | Desactiva los momentos que no necesites |
 | **Niveles de luz** | Dónde empieza cada momento, en lux. Déjalos todos vacíos para usar solo el sol |
 | **Sugerirlos con el historial** | Calcula los niveles con los últimos días de los sensores y te muestra a qué hora habría empezado cada momento. Necesita al menos 3 días de historial |
-| **Volver al Hogar** | En Avanzado. A qué vuelve la habitación cuando termina un modo: a Hogar o, si lo desactivas, a Auto |
+| **Seguir al Hogar** | En Avanzado. En qué está la habitación mientras no elijas: en Hogar o, si lo desactivas, en Auto |
 
 ## Entidades
 
@@ -67,12 +67,12 @@ El aviso se va solo cuando el sensor vuelve o deja de usarse. Un sensor pegado e
 
 Un modo se pone por encima del momento, uno a la vez. Vienen creados Sueño, Ausente, Manual y Siempre activo. Puedes cambiarlos, borrarlos o crear otros con **Agregar modo**. También puedes fijar un momento a mano.
 
-Sin modo, una habitación está en uno de estos dos:
+Debajo del modo, una habitación siempre está en uno de estos dos:
 
 - **Hogar** (`home`): sigue al Hogar. Si el Hogar tiene un modo o un momento fijo, la habitación lo muestra. Si no, muestra su propio momento.
 - **Auto** (`auto`): su propio momento, tenga lo que tenga el Hogar. Así puedes dejar toda la casa en Noche y una sola habitación en Auto.
 
-Cuando un modo termina o lo quitas, la habitación vuelve a Hogar, salvo que en sus ajustes elijas Auto.
+Un modo no cambia esto. Cuando termina o lo quitas, la habitación queda en Hogar o en Auto, como estaba.
 
 Cada modo tiene ícono y color. Los colores de Amanecer, Día, Ocaso y Noche están en los ajustes del Hogar y valen para todas las habitaciones. Las [tarjetas](docs/cards.es.md) los usan. Otras pueden leerlos en el atributo `appearance` de **Modo**.
 
@@ -81,7 +81,7 @@ En las acciones, un modo se llama `overlay`. También en el identificador de su 
 | Acción | Qué hace |
 |---|---|
 | `room_state.set_overlay` | Pone un modo, con un término opcional: `duration` o `until_moment`. También acepta `home` y `auto` |
-| `room_state.clear_overlay` | Lo quita, y la habitación vuelve a Hogar. Con `only`, solo si es ese |
+| `room_state.clear_overlay` | Lo quita, y la habitación vuelve a Hogar o a Auto, como estaba. Con `only`, solo si es ese |
 | `room_state.correct_moment` | Arregla un momento equivocado |
 
 ```yaml

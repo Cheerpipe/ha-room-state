@@ -28,6 +28,8 @@ export interface Option {
   color?: string;
   isMoment: boolean;
   selected: boolean;
+  /** Under the mode that is on, and what is left when it goes. */
+  under?: boolean;
 }
 
 export interface Room {
@@ -169,13 +171,24 @@ export const readRoom = (
     (id): Option => ({
       ...describe(id),
       selected: id === overlayObj?.state,
+      under:
+        id !== overlayObj?.state && id === overlayObj?.attributes.returns_to,
     }),
   );
   const usable = isUsable(stateObj.state);
   const mode = overlayObj?.state;
-  const resting = !usable || mode === overlayObj?.attributes.returns_to;
-  const homeEnd = readEnd(stateObj);
-  const ends = endText(hass, homeEnd, momentObj?.state);
+  const { returns_to: under, usually_follows: usual = under } =
+    overlayObj?.attributes ?? {};
+  const resting = !usable || (mode === under && mode === usual);
+  const stateEnd = readEnd(stateObj);
+  const homeEnd =
+    mode === HOME &&
+    stateObj.attributes.source === "home" &&
+    mode === under &&
+    (stateEnd.moment || stateEnd.time)
+      ? stateEnd
+      : undefined;
+  const ends = endText(hass, stateEnd, momentObj?.state);
   return {
     entities,
     stateObj,
@@ -202,13 +215,8 @@ export const readRoom = (
         )
       : undefined,
     chosen: resting ? undefined : all.find(({ selected }) => selected),
-    end: resting ? undefined : readEnd(stateObj),
-    homeEnd:
-      mode === HOME &&
-      stateObj.attributes.source === "home" &&
-      (homeEnd.moment || homeEnd.time)
-        ? homeEnd
-        : undefined,
+    end: resting || homeEnd ? undefined : stateEnd,
+    homeEnd,
     ends,
     follow: all.filter(({ id }) => MODE_ICONS[id]),
     overlays: all.filter(({ id, isMoment }) => !isMoment && !MODE_ICONS[id]),

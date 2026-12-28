@@ -50,6 +50,7 @@ const entitiesOf = (
         ...MOMENTS,
       ],
       returns_to: isHome ? "auto" : "home",
+      usually_follows: isHome ? "auto" : "home",
       appearance: APPEARANCE,
     },
   ],

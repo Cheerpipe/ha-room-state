@@ -222,6 +222,7 @@ export class RoomStateCard extends RoomCard<ControlConfig> {
         );
       },
       setOverlay: (option) => this._setOverlay(option),
+      clearOverlay: () => this._call(DOMAIN, "clear_overlay", {}, room),
       grab: (ev) => this._grab(ev, room),
     };
     const scene = sceneOf(view.preview ?? room.current);

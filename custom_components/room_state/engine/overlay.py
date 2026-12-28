@@ -56,6 +56,11 @@ class ActiveOverlay:
     until_position: int | None = None
     """Where that moment is, so that it counts even if it is skipped."""
 
+    @property
+    def has_end(self) -> bool:
+        """Tell whether it ends by itself."""
+        return self.until is not None or self.until_moment is not None
+
     def is_over(self, now: float, moment_changed: bool, position: int | None) -> bool:
         """Tell whether it is time to remove it."""
         if self.until is not None and now >= self.until:

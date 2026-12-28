@@ -31,8 +31,8 @@ La tarjeta es un paisaje: el cielo del momento en que está la habitación, o de
 
 - **El círculo grande** es el estado de la habitación. Arrástralo a un momento, o toca el momento, para dejarla fija ahí. Nada cambia hasta que lo sueltas. Toca el círculo para ver los detalles.
 - **El círculo chico** es el momento que indica la luz, cuando la habitación está en otra cosa.
-- **Hogar y Auto** dicen a quién sigue la habitación: al Hogar o a su propia luz. El Hogar solo tiene Auto.
-- **Los modos** están al lado. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
+- **Hogar y Auto** dicen a quién sigue la habitación: al Hogar o a su propia luz. El Hogar solo tiene Auto. Mientras hay un modo, el que queda debajo sigue iluminado: ahí vuelve la habitación.
+- **Los modos** están al lado. Presiona uno para ponerlo, y otra vez para quitarlo. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
 - **Arriba a la derecha** está cuánto dura. Tócalo para cambiarlo: unas horas, hasta un momento o sin límite. El momento que lo termina lleva un anillo, y la línea llega hasta él.
 
 Bajo el estado, la tarjeta dice quién decide cuando no es la propia habitación: heredado del Hogar, fijado por el Hogar, o Auto. Si corregiste el momento a mano, también lo dice.
@@ -157,7 +157,7 @@ Pon `--option-color` y `--option-text-color` en cualquier elemento `.colored` pa
 | `[data-option="…"]` | Todo lo que representa un modo o un momento. Los modos van por su nombre; los momentos son `dawn`, `day`, `dusk` y `night` |
 | `.head`, `.name`, `.state`, `.origin`, `.until` | La parte de arriba del control |
 | `.sky`, `.orb`, `.stop`, `.stop.real`, `.stop.end`, `.way`, `.star`, `.cloud` | El cielo: el círculo grande, los momentos y la línea |
-| `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited` | Los botones |
+| `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited`, `.option.under` | Los botones |
 | `.header`, `.name`, `.day`, `.ranges`, `.days-nav` | Encabezado del historial |
 | `.strip.moments`, `.strip.overlays`, `.segment` | Las franjas |
 | `.plot`, `.line.daylight`, `.line.sensor`, `.area`, `.dot`, `.grid`, `.hours`, `.legend`, `.tooltip` | La curva |

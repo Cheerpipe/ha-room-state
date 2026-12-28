@@ -1,6 +1,7 @@
 /**
- * Whom the room follows, and the overlays. The filled button is the one that
- * was chosen; the outlined one, what the home has on.
+ * Whom the room follows, and the modes. The filled button is the one that was
+ * chosen; the outlined one, what the home has on. Whom it follows stays marked
+ * under a mode, which goes when its button is pressed again.
  */
 import { css, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
@@ -13,20 +14,27 @@ import type { ControlView } from "./view";
 const renderOption = (view: ControlView, option: Option) => {
   const { room } = view;
   const labels = view.shows("labels");
+  const isOn = option.selected && room.overlays.includes(option);
+  const hint = isOn
+    ? view.text("card.take_off", { name: option.name })
+    : option.under
+      ? view.text("card.goes_back", { name: option.name })
+      : option.name;
   return html`
     <button
       type="button"
       class=${classMap({
         option: true,
         selected: option.selected,
+        under: Boolean(option.under),
         inherited: !option.selected && option.id === room.current.id,
       })}
       data-option=${option.id}
       aria-pressed=${String(option.selected)}
       aria-label=${option.name}
-      title=${labels ? nothing : option.name}
+      title=${labels && hint === option.name ? nothing : hint}
       ?disabled=${room.unavailable}
-      @click=${() => view.setOverlay(option.id)}
+      @click=${() => (isOn ? view.clearOverlay() : view.setOverlay(option.id))}
     >
       <ha-ripple ?disabled=${room.unavailable}></ha-ripple>
       ${renderIcon(option, room)}
@@ -146,6 +154,9 @@ export const groundStyles = css`
       background: white;
       color: #14182b;
       --ha-ripple-color: #14182b;
+    }
+    .option.under {
+      background: rgb(255 255 255 / 26%);
     }
     .option.inherited {
       box-shadow: inset 0 0 0 2px white;

@@ -37,7 +37,7 @@ class OverlaySelect(UnitEntity, SelectEntity):
     """What is put on top of the time of day."""
 
     _attr_supported_features = TAKES_OVERLAYS
-    _unrecorded_attributes = frozenset({"appearance", "returns_to"})
+    _unrecorded_attributes = frozenset({"appearance", "returns_to", "usually_follows"})
 
     def __init__(self, home: Home, unit: Unit) -> None:
         """Offer what the unit can follow, the overlays and the moments in use."""
@@ -60,6 +60,7 @@ class OverlaySelect(UnitEntity, SelectEntity):
         """Tell cards how to draw every option, not only the one in place."""
         return {
             "returns_to": self.unit.rest,
+            "usually_follows": self.unit.usually_follows,
             "appearance": {
                 overlay.name: {"icon": overlay.icon, "color": overlay.color}
                 for overlay in self.unit.overlays.values()
@@ -89,8 +90,11 @@ class OverlaySelect(UnitEntity, SelectEntity):
 
     async def async_clear_overlay(self, only: str | None = None) -> None:
         """Take the overlay off, or only a given one."""
-        if only is None or self._find(only) == self.unit.mode:
-            self._home.async_set_overlay(self.unit, None)
+        if only is not None and self._find(only) != self.unit.mode:
+            return
+        # Without an overlay, what was asked to go is Home or Auto itself.
+        under = self.unit.usually_follows if only and not self.unit.active else None
+        self._home.async_set_overlay(self.unit, under)
 
     async def async_correct_moment(self, moment: Moment) -> None:
         """Overrule a wrong time of day."""
