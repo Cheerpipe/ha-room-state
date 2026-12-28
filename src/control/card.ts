@@ -208,7 +208,7 @@ export class RoomStateCard extends RoomCard<ControlConfig> {
       preview: drag && room.pins.find(({ id }) => id === drag.moment),
       shows: (element) => this.shows(element),
       text: (key, values) => this.text(key, values),
-      setEnd: ({ moment, hours }) => {
+      setEnd: ({ moment, minutes }) => {
         this._call(
           DOMAIN,
           "set_overlay",
@@ -216,7 +216,7 @@ export class RoomStateCard extends RoomCard<ControlConfig> {
             overlay: room.chosen!.id,
             ...(moment
               ? { until_moment: moment }
-              : { duration: { hours: hours ?? 0 } }),
+              : { duration: { minutes: minutes ?? 0 } }),
           },
           room,
         );

@@ -33,7 +33,7 @@ The card is a landscape: the sky of the moment the room is at, or of the color o
 - **The small circle** is the moment the light leads to, when the room is at something else.
 - **Home and Auto** say whom the room follows: the home, or its own light. The home only has Auto. While a mode is on, the one under it stays lit: the room goes back to it.
 - **The modes** are next to them. Press one to put it on, and again to take it off. The filled button is what you chose. The outlined one is what the home has on.
-- **Up on the right** is how long it lasts. Touch it to change it: some hours, until a moment, or no limit. The moment that ends it has a ring, and the line goes up to it.
+- **Up on the right** is how long it lasts. Touch it to change it: some minutes or hours, until a moment, or no limit. The moment that ends it has a ring, and the line goes up to it.
 
 Under the state, the card says who decides when it is not the room itself: inherited from the home, pinned by the home, or Auto. If you corrected the moment by hand, it says that too.
 

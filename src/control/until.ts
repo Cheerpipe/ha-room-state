@@ -5,7 +5,8 @@ import { renderIcon } from "../icon";
 import { endText, type End } from "../room";
 import type { ControlView } from "./view";
 
-const HOURS = [1, 2, 4];
+/** In minutes. */
+const DURATIONS = [15, 30, 60, 120, 240];
 const NO_LIMIT = "none";
 const TIME = "time";
 
@@ -19,15 +20,18 @@ const valueOf = ({ moment, time }: End): string =>
 
 /** The moments to come. Until the present one would mean a whole day. */
 const menuOptions = ({ room, text, hass }: ControlView): MenuOption[] => {
-  const hours = (value: number) =>
+  const duration = (minutes: number) =>
     new Intl.NumberFormat(hass.locale.language, {
       style: "unit",
-      unit: "hour",
+      unit: minutes < 60 ? "minute" : "hour",
       unitDisplay: "long",
-    }).format(value);
+    }).format(minutes < 60 ? minutes : minutes / 60);
   const options = [
     { value: NO_LIMIT, label: text("card.no_limit") },
-    ...HOURS.map((value) => ({ value: String(value), label: hours(value) })),
+    ...DURATIONS.map((value) => ({
+      value: String(value),
+      label: duration(value),
+    })),
     ...room.moments
       .filter(({ selected }) => !selected)
       .map(({ id }) => ({ value: id, label: endText(hass, { moment: id }) })),
@@ -88,8 +92,8 @@ export const renderUntil = (view: ControlView) => {
         const chosen = ev.detail.item.value;
         if (chosen === value) return;
         if (chosen === NO_LIMIT) view.setEnd({});
-        else if (HOURS.includes(Number(chosen)))
-          view.setEnd({ hours: Number(chosen) });
+        else if (DURATIONS.includes(Number(chosen)))
+          view.setEnd({ minutes: Number(chosen) });
         else view.setEnd({ moment: chosen });
       }}
     >

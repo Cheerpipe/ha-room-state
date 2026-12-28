@@ -338,7 +338,7 @@ describe("control card", () => {
     expect(all(card, "button.until")[0].title).toBe("Until dawn");
     expect(all(card, ".stop.end")[0].dataset.option).toBe("dawn");
     expect(text(card, "ha-dropdown-item")).toBe(
-      "No limit | 1 hour | 2 hours | 4 hours | Until dawn | Until day | Until dusk",
+      "No limit | 15 minutes | 30 minutes | 1 hour | 2 hours | 4 hours | Until dawn | Until day | Until dusk",
     );
     const choose = (value: string) =>
       all(card, "ha-dropdown")[0].dispatchEvent(
@@ -346,10 +346,11 @@ describe("control card", () => {
       );
     choose("dawn");
     expect(hass.callService).not.toHaveBeenCalled();
-    ["none", "2", "dusk"].forEach(choose);
+    ["none", "15", "120", "dusk"].forEach(choose);
     expect(calls(hass).map(([, , data]) => data)).toEqual([
-      { overlay: "Sleep", duration: { hours: 0 } },
-      { overlay: "Sleep", duration: { hours: 2 } },
+      { overlay: "Sleep", duration: { minutes: 0 } },
+      { overlay: "Sleep", duration: { minutes: 15 } },
+      { overlay: "Sleep", duration: { minutes: 120 } },
       { overlay: "Sleep", until_moment: "dusk" },
     ]);
   });

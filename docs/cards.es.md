@@ -33,7 +33,7 @@ La tarjeta es un paisaje: el cielo del momento en que está la habitación, o de
 - **El círculo chico** es el momento que indica la luz, cuando la habitación está en otra cosa.
 - **Hogar y Auto** dicen a quién sigue la habitación: al Hogar o a su propia luz. El Hogar solo tiene Auto. Mientras hay un modo, el que queda debajo sigue iluminado: ahí vuelve la habitación.
 - **Los modos** están al lado. Presiona uno para ponerlo, y otra vez para quitarlo. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
-- **Arriba a la derecha** está cuánto dura. Tócalo para cambiarlo: unas horas, hasta un momento o sin límite. El momento que lo termina lleva un anillo, y la línea llega hasta él.
+- **Arriba a la derecha** está cuánto dura. Tócalo para cambiarlo: unos minutos u horas, hasta un momento o sin límite. El momento que lo termina lleva un anillo, y la línea llega hasta él.
 
 Bajo el estado, la tarjeta dice quién decide cuando no es la propia habitación: heredado del Hogar, fijado por el Hogar, o Auto. Si corregiste el momento a mano, también lo dice.
 

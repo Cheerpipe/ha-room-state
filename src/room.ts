@@ -16,7 +16,7 @@ const MODE_ICONS: Record<string, string> = {
 export interface End {
   moment?: string;
   time?: Date;
-  hours?: number;
+  minutes?: number;
 }
 
 /** Something a room can be at: an overlay, or a moment of the day. */
