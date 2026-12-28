@@ -49,7 +49,7 @@ async def test_devices_and_entities(hass, freezer, light):
         REASON,
         DAYLIGHT,
         "sensor.kitchen_state",
-        "select.kitchen_overlay",
+        "select.kitchen_mode",
         "select.kitchen_correct_moment",
         *(f"number.kitchen_{moment}_level" for moment in ("dawn", "day", "dusk", "night")),
     }
@@ -61,6 +61,21 @@ async def test_devices_and_entities(hass, freezer, light):
     assert state(hass, "sensor.house_moment") == "day"
     assert state(hass, "number.house_day_level") == "unknown"
     assert hass.states.get(MOMENT).attributes["options"] == ["dawn", "day", "dusk", "night"]
+
+
+async def test_mode_keeps_the_entity_it_had_as_overlay(hass, light):
+    """It was called Overlay until 0.0.7, and dashboards use the ID it got then."""
+    light(1000, 100)
+    entry = await setup_home(hass, room())
+    entities = er.async_get(hass)
+    mode = entities.async_get("select.kitchen_mode")
+    assert mode.unique_id.endswith("_overlay")
+    entities.async_update_entity(mode.entity_id, new_entity_id="select.kitchen_overlay")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert state(hass, "select.kitchen_overlay") == "home"
+    assert hass.states.get("select.kitchen_overlay").name == "Kitchen Mode"
+    assert hass.states.get("select.kitchen_mode") is None
 
 
 async def test_moved_device_stays_where_it_was_put(hass, light):

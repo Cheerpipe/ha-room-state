@@ -40,14 +40,14 @@ Copy `custom_components/room_state` to the `custom_components` folder of your co
 | **Use dawn / Use dusk** | Turn off the moments you don't need |
 | **Light levels** | Where each moment starts, in lux. Leave them all empty to go by the sun alone |
 | **Suggest them from the history** | Works out the levels from the last days of the sensors, and shows when each moment would have started. It takes at least 3 days of history |
-| **Go back to the home** | Under Advanced. What the room goes back to when an overlay ends: Home or, if turned off, Auto |
+| **Go back to the home** | Under Advanced. What the room goes back to when a mode ends: Home or, if turned off, Auto |
 
 ## Entities
 
 | Entity | What it says |
 |---|---|
-| **State** | What the room is at: its overlay, what the home is at, or its own moment. **This is the one your automations should use** |
-| **Overlay** | What was chosen for the room: Home, Auto or a mode |
+| **State** | What the room is at: its mode, what the home is at, or its own moment. **This is the one your automations should use** |
+| **Mode** | What was chosen for the room: Home, Auto, Sleep… |
 | **Moment** | `dawn`, `day`, `dusk` or `night` |
 | **Correct moment** | Fixes the moment when the light got it wrong. It is on the page of the device |
 | **Dawn, day, dusk and night level** | The light levels, to tune them without opening the settings |
@@ -63,22 +63,24 @@ The time of day is still worked out from the other sensors, the outdoor ones or 
 
 The notice goes away on its own when the sensor is back or no longer in use. A sensor stuck at one value is not detected.
 
-## Overlays
+## Modes
 
-An overlay is a mode that is put on top of the moment, one at a time. Sleep, Away, Manual and Always on are there from the start. You can change them, delete them or create others with **Add overlay**. You can also pin a moment by hand.
+A mode is put on top of the moment, one at a time. Sleep, Away, Manual and Always on are there from the start. You can change them, delete them or create others with **Add mode**. You can also pin a moment by hand.
 
-Without an overlay, a room is at one of these:
+Without a mode, a room is at one of these:
 
-- **Home** (`home`): it follows the home. If the home has an overlay or a pinned moment, the room shows it. If not, the room shows its own moment.
+- **Home** (`home`): it follows the home. If the home has a mode or a pinned moment, the room shows it. If not, the room shows its own moment.
 - **Auto** (`auto`): its own moment, whatever the home has on. So you can have the whole home at Night and one room at Auto.
 
-When an overlay ends or is taken off, the room goes back to Home, unless its settings say Auto.
+When a mode ends or is taken off, the room goes back to Home, unless its settings say Auto.
 
-Each overlay has an icon and a color. The colors of dawn, day, dusk and night are in the settings of the home and apply to every room. The [cards](docs/cards.md) use them. Others can read them from the `appearance` attribute of **Overlay**.
+Each mode has an icon and a color. The colors of dawn, day, dusk and night are in the settings of the home and apply to every room. The [cards](docs/cards.md) use them. Others can read them from the `appearance` attribute of **Mode**.
+
+In the actions, a mode is called `overlay`. So is it in the ID of its entity, if you installed Room State before 0.0.8.
 
 | Action | What it does |
 |---|---|
-| `room_state.set_overlay` | Puts an overlay, with an optional end: `duration` or `until_moment`. Also takes `home` and `auto` |
+| `room_state.set_overlay` | Puts a mode, with an optional end: `duration` or `until_moment`. Also takes `home` and `auto` |
 | `room_state.clear_overlay` | Takes it off, and the room goes back to Home. With `only`, just if it is that one |
 | `room_state.correct_moment` | Fixes a wrong moment |
 
@@ -92,13 +94,13 @@ actions:
       until_moment: dawn
 ```
 
-`until_moment` takes `dawn`, `day`, `dusk`, `night` or `next`, the next one whichever it is. It is the moment of that room, not of the clock. If the room skips it, or does not use it, the overlay ends at the one after it. With `duration: 0`, it has no limit. Without either, it lasts what is set in the overlay.
+`until_moment` takes `dawn`, `day`, `dusk`, `night` or `next`, the next one whichever it is. It is the moment of that room, not of the clock. If the room skips it, or does not use it, the mode ends at the one after it. With `duration: 0`, it has no limit. Without either, it lasts what is set in the mode.
 
 ## Cards
 
 The integration brings two dashboard cards, with a visual editor and support for UIX. There is nothing else to install.
 
-- **Room State: control** shows what a room is at as a landscape. Drag the sun to hold a moment, choose an overlay and how long it lasts.
+- **Room State: control** shows what a room is at as a landscape. Drag the sun to hold a moment, choose a mode and how long it lasts.
 - **Room State: history** shows when a room changed state and the light that led to it, as a bar, on a colored background or as a log.
 
 See [all their options](docs/cards.md).

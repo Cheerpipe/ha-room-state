@@ -452,7 +452,7 @@ describe("history card", () => {
     const log = await mount({ layout: "log" }, hass, TYPE);
     await log.updateComplete;
     expect(text(log, ".entry")).toMatch(
-      /Sleep Overlay .* \| Night The light fell below 5 lx/,
+      /Sleep Mode .* \| Night The light fell below 5 lx/,
     );
     await click(log, "button.row");
     expect(text(log, ".detail")).toContain("Level: 5 lx");

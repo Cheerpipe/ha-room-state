@@ -27,21 +27,21 @@ range: week
 
 ## Control
 
-La tarjeta es un paisaje: el cielo del momento en que está la habitación, o del color de su overlay. La línea es el recorrido de la luz en el día.
+La tarjeta es un paisaje: el cielo del momento en que está la habitación, o del color de su modo. La línea es el recorrido de la luz en el día.
 
 - **El círculo grande** es el estado de la habitación. Arrástralo a un momento, o toca el momento, para dejarla fija ahí. Nada cambia hasta que lo sueltas. Toca el círculo para ver los detalles.
 - **El círculo chico** es el momento que indica la luz, cuando la habitación está en otra cosa.
 - **Hogar y Auto** dicen a quién sigue la habitación: al Hogar o a su propia luz. El Hogar solo tiene Auto.
-- **Los overlays** están al lado. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
+- **Los modos** están al lado. El botón relleno es lo que elegiste. El que tiene borde es lo que puso el Hogar.
 - **Arriba a la derecha** está cuánto dura. Tócalo para cambiarlo: unas horas, hasta un momento o sin límite. El momento que lo termina lleva un anillo, y la línea llega hasta él.
 
 Bajo el estado, la tarjeta dice quién decide cuando no es la propia habitación: heredado del Hogar, fijado por el Hogar, o Auto. Si corregiste el momento a mano, también lo dice.
 
-Fijar un momento es un overlay: la habitación se queda ahí, haga lo que haga la luz, hasta que termine o lo quites. Si la luz se equivocó de momento, usa **Corregir momento** en la página del dispositivo. Después sigue cambiando solo con la luz.
+Fijar un momento es un modo: la habitación se queda ahí, haga lo que haga la luz, hasta que termine o lo quites. Si la luz se equivocó de momento, usa **Corregir momento** en la página del dispositivo. Después sigue cambiando solo con la luz.
 
 ## Historial
 
-- **Barra** (`bar`): una franja con los momentos, otra con los overlays y la curva de la luz. **7 días** compara los últimos días y muestra a qué hora suele empezar cada momento. Elige un día para abrirlo.
+- **Barra** (`bar`): una franja con los momentos, otra con los modos y la curva de la luz. **7 días** compara los últimos días y muestra a qué hora suele empezar cada momento. Elige un día para abrirlo.
 - **Fondo** (`background`): la curva de la luz sobre los colores de los momentos.
 - **Registro** (`log`): cada cambio con su hora y su motivo. Elige uno para ver la luz alrededor de esa hora.
 
@@ -72,7 +72,7 @@ Ambas tarjetas:
 |---|---|---|
 | `device` | ID de una habitación o del Hogar | |
 | `name` | Un texto, o las partes que acepta la tarjeta de mosaico | El nombre del dispositivo |
-| `color` | Un color del tema (`teal`) o de CSS: el de los overlays sin color propio en el control, el de la curva en el historial | `primary` |
+| `color` | Un color del tema (`teal`) o de CSS: el de los modos sin color propio en el control, el de la curva en el historial | `primary` |
 | `appearance` | `card`, o `plain` para dejarla sin marco ni fondo | `card` |
 | `show_…` | `true` o `false`, ver abajo | |
 | `tap_action`, `hold_action`, `double_tap_action` | [Acciones](https://www.home-assistant.io/dashboards/actions/) sobre el estado de la habitación | Más información al tocar |
@@ -81,7 +81,7 @@ Control:
 
 | Opción | Valores | Por defecto |
 |---|---|---|
-| `overlays` | Lista de los overlays que se muestran, en orden | Todos |
+| `overlays` | Lista de los modos que se muestran, en orden | Todos |
 
 Historial:
 
@@ -135,7 +135,7 @@ uix:
 
 | Variable | Qué cambia |
 |---|---|
-| `--room-accent-color` | Los overlays sin color propio |
+| `--room-accent-color` | Los modos sin color propio |
 | `--room-option-radius` | Las esquinas de los botones y las franjas |
 | `--ground-option` | Los botones del control |
 | `--room-option-background` | La parte vacía de las franjas |
@@ -144,9 +144,9 @@ uix:
 | `--room-area-opacity` | El relleno bajo la curva |
 | `--room-zone-opacity` | Los colores detrás de la curva, en `background` |
 | `--room-chart-height`, `--room-crossing-height` | El gráfico, y el detalle de un cambio en el registro |
-| `--room-strip-height`, `--room-overlay-height` | Las franjas de momentos y de overlays |
+| `--room-strip-height`, `--room-overlay-height` | Las franjas de momentos y de modos |
 
-Pon `--option-color` y `--option-text-color` en cualquier elemento `.colored` para cambiar ahí el color de un overlay o de un momento.
+Pon `--option-color` y `--option-text-color` en cualquier elemento `.colored` para cambiar ahí el color de un modo o de un momento.
 
 **Selectores**
 
@@ -154,7 +154,7 @@ Pon `--option-color` y `--option-text-color` en cualquier elemento `.colored` pa
 |---|---|
 | `ha-card.horizon`, `.bar`, `.background`, `.log` | El control, y los diseños del historial |
 | `ha-card.plain`, `.unavailable`, `[data-state="…"]`, `[data-source="…"]` | El estado, y de dónde viene: `moment`, `room` o `home` |
-| `[data-option="…"]` | Todo lo que representa un overlay o un momento. Los overlays van por su nombre; los momentos son `dawn`, `day`, `dusk` y `night` |
+| `[data-option="…"]` | Todo lo que representa un modo o un momento. Los modos van por su nombre; los momentos son `dawn`, `day`, `dusk` y `night` |
 | `.head`, `.name`, `.state`, `.origin`, `.until` | La parte de arriba del control |
 | `.sky`, `.orb`, `.stop`, `.stop.real`, `.stop.end`, `.way`, `.star`, `.cloud` | El cielo: el círculo grande, los momentos y la línea |
 | `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited` | Los botones |

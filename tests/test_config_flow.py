@@ -147,7 +147,7 @@ async def test_add_overlay(hass):
     assert result["title"] == "Film"
     assert result["data"] == {"icon": "mdi:movie", "color": [255, 0, 16], "minutes": 120}
     await hass.async_block_till_done()
-    attributes = hass.states.get("select.kitchen_overlay").attributes
+    attributes = hass.states.get("select.kitchen_mode").attributes
     assert "Film" in attributes["options"]
     assert attributes["appearance"]["Film"] == {"icon": "mdi:movie", "color": "#ff0010"}
 
@@ -157,7 +157,7 @@ async def test_rename_overlay_in_use(hass):
     await hass.services.async_call(
         "select",
         "select_option",
-        {"entity_id": "select.kitchen_overlay", "option": "Sleep"},
+        {"entity_id": "select.kitchen_mode", "option": "Sleep"},
         blocking=True,
     )
     subentries = hass.config_entries.subentries
@@ -172,20 +172,20 @@ async def test_rename_overlay_in_use(hass):
 
     hass.config_entries.async_remove_subentry(entry, "overlay_sleep")
     await hass.async_block_till_done()
-    assert state(hass, "select.kitchen_overlay") == "home"
+    assert state(hass, "select.kitchen_mode") == "home"
 
 
 async def test_colors_of_the_moments_keep_the_time_of_day(hass, freezer, light):
     freezer.move_to(DAWN)
     light(4000, 40)
     entry = await setup_home(hass, room())
-    look = hass.states.get("select.kitchen_overlay").attributes["appearance"]
+    look = hass.states.get("select.kitchen_mode").attributes["appearance"]
     assert look["day"] == {"icon": None, "color": "#fddb4a"}
     assert look["Away"] == {"icon": None, "color": None}
     await hass.services.async_call(
         "room_state",
         "correct_moment",
-        {"entity_id": "select.kitchen_overlay", "moment": "dusk"},
+        {"entity_id": "select.kitchen_mode", "moment": "dusk"},
         blocking=True,
     )
     options = hass.config_entries.options
@@ -199,7 +199,7 @@ async def test_colors_of_the_moments_keep_the_time_of_day(hass, freezer, light):
     assert suggested["day"] == [253, 219, 74]
     await options.async_configure(flow["flow_id"], {**HOME, "colors": {"day": [1, 2, 3]}})
     await hass.async_block_till_done()
-    look = hass.states.get("select.kitchen_overlay").attributes["appearance"]
+    look = hass.states.get("select.kitchen_mode").attributes["appearance"]
     assert (look["day"]["color"], look["night"]["color"]) == ("#010203", "#3d4f9f")
     assert state(hass, "sensor.kitchen_moment") == "dusk"
 

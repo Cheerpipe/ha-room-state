@@ -244,7 +244,7 @@
                 "confirm_minutes": "Minutos que debe durar un cambio"
               },
               "data_description": {
-                "inherit_home": "Al quitar un overlay, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
+                "inherit_home": "Al quitar un modo, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
                 "combine": "Cómo se unen varias lecturas en una.",
                 "sun_high": "Aunque las cortinas estén cerradas.",
                 "sun_night_max": "Por oscuro que esté.",
@@ -300,7 +300,7 @@
                 "confirm_minutes": "Minutos que debe durar un cambio"
               },
               "data_description": {
-                "inherit_home": "Al quitar un overlay, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
+                "inherit_home": "Al quitar un modo, la habitación vuelve a Hogar. Si no, vuelve a Auto.",
                 "combine": "Cómo se unen varias lecturas en una.",
                 "sun_high": "Aunque las cortinas estén cerradas.",
                 "sun_night_max": "Por oscuro que esté.",
@@ -340,14 +340,14 @@
       }
     },
     "overlay": {
-      "entry_type": "Overlay",
+      "entry_type": "Modo",
       "initiate_flow": {
-        "user": "Agregar overlay",
-        "reconfigure": "Editar overlay"
+        "user": "Agregar modo",
+        "reconfigure": "Editar modo"
       },
       "step": {
         "user": {
-          "title": "Agregar overlay",
+          "title": "Agregar modo",
           "description": "Un modo que se pone por encima del momento, a mano o desde una automatización. Lo pueden usar el Hogar y todas las habitaciones.",
           "data": {
             "name": "Nombre",
@@ -358,13 +358,13 @@
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
-            "color": "Para las tarjetas que muestran este overlay.",
+            "color": "Para las tarjetas que muestran este modo.",
             "minutes": "Vacío: no termina por tiempo.",
             "until_moment": "Vacío: no termina con un momento. Usa este o los minutos, no ambos."
           }
         },
         "reconfigure": {
-          "title": "Editar overlay",
+          "title": "Editar modo",
           "description": "Un modo que se pone por encima del momento, a mano o desde una automatización. Lo pueden usar el Hogar y todas las habitaciones.",
           "data": {
             "name": "Nombre",
@@ -375,7 +375,7 @@
           },
           "data_description": {
             "name": "Las automatizaciones leen este nombre. Si lo cambias, cámbialo también en ellas.",
-            "color": "Para las tarjetas que muestran este overlay.",
+            "color": "Para las tarjetas que muestran este modo.",
             "minutes": "Vacío: no termina por tiempo.",
             "until_moment": "Vacío: no termina con un momento. Usa este o los minutos, no ambos."
           }
@@ -383,7 +383,7 @@
       },
       "error": {
         "name_not_allowed": "Este nombre está reservado o es muy largo. Elige otro.",
-        "name_taken": "Ya hay otro overlay con este nombre.",
+        "name_taken": "Ya hay otro modo con este nombre.",
         "two_ends": "Elige los minutos o un momento, no los dos."
       }
     }
@@ -405,7 +405,7 @@
     },
     "select": {
       "overlay": {
-        "name": "Overlay",
+        "name": "Modo",
         "state": {
           "home": "Hogar",
           "auto": "Auto",
@@ -522,7 +522,7 @@
       "message": "Elige una duración o un momento, no los dos."
     },
     "unknown_overlay": {
-      "message": "{unit} no tiene un overlay llamado {overlay}. Puede usar: {options}."
+      "message": "{unit} no tiene un modo llamado {overlay}. Puede usar: {options}."
     },
     "moment_not_used": {
       "message": "{unit} no usa el momento {moment}."
@@ -540,16 +540,16 @@
   },
   "services": {
     "set_overlay": {
-      "name": "Poner overlay",
-      "description": "Pone un overlay en el Hogar o en una habitación, en lugar del que tenía.",
+      "name": "Poner modo",
+      "description": "Pone un modo en el Hogar o en una habitación, en lugar del que tenía.",
       "fields": {
         "overlay": {
-          "name": "Overlay",
+          "name": "Modo",
           "description": "Su nombre, o un momento para fijarlo: dawn, day, dusk o night."
         },
         "duration": {
           "name": "Duración",
-          "description": "Si está vacía, dura lo que el overlay tenga configurado. Con 0 sigue hasta que lo quites."
+          "description": "Si está vacía, dura lo que el modo tenga configurado. Con 0 sigue hasta que lo quites."
         },
         "until_moment": {
           "name": "Hasta que llegue",
@@ -558,12 +558,12 @@
       }
     },
     "clear_overlay": {
-      "name": "Quitar overlay",
-      "description": "Quita el overlay, y vuelve a verse el momento.",
+      "name": "Quitar modo",
+      "description": "Quita el modo, y vuelve a verse el momento.",
       "fields": {
         "only": {
           "name": "Solo si es",
-          "description": "Si hay otro overlay, no lo toca."
+          "description": "Si hay otro modo, no lo toca."
         }
       }
     },

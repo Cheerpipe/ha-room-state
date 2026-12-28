@@ -10,8 +10,8 @@ from .conftest import DAWN, MIDNIGHT, NOON, OVERLAYS, room, setup_home, state
 from .test_init import advance
 
 MORNING = "2026-03-21 10:00"
-STATE, MOMENT, OVERLAY = "sensor.kitchen_state", "sensor.kitchen_moment", "select.kitchen_overlay"
-HOME_STATE, HOME_OVERLAY = "sensor.house_state", "select.house_overlay"
+STATE, MOMENT, OVERLAY = "sensor.kitchen_state", "sensor.kitchen_moment", "select.kitchen_mode"
+HOME_STATE, HOME_OVERLAY = "sensor.house_state", "select.house_mode"
 
 
 async def act(hass, action, target=OVERLAY, **data):

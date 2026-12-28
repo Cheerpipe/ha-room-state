@@ -40,14 +40,14 @@ Copia `custom_components/room_state` a la carpeta `custom_components` de tu conf
 | **Usar Amanecer / Usar Ocaso** | Desactiva los momentos que no necesites |
 | **Niveles de luz** | Dónde empieza cada momento, en lux. Déjalos todos vacíos para usar solo el sol |
 | **Sugerirlos con el historial** | Calcula los niveles con los últimos días de los sensores y te muestra a qué hora habría empezado cada momento. Necesita al menos 3 días de historial |
-| **Volver al Hogar** | En Avanzado. A qué vuelve la habitación cuando termina un overlay: a Hogar o, si lo desactivas, a Auto |
+| **Volver al Hogar** | En Avanzado. A qué vuelve la habitación cuando termina un modo: a Hogar o, si lo desactivas, a Auto |
 
 ## Entidades
 
 | Entidad | Qué dice |
 |---|---|
-| **Estado** | En qué está la habitación: su overlay, lo que tenga el Hogar o su propio momento. **Es la que deben usar tus automatizaciones** |
-| **Overlay** | Lo que se eligió para la habitación: Hogar, Auto o un modo |
+| **Estado** | En qué está la habitación: su modo, lo que tenga el Hogar o su propio momento. **Es la que deben usar tus automatizaciones** |
+| **Modo** | Lo que se eligió para la habitación: Hogar, Auto, Sueño… |
 | **Momento** | `dawn` (amanecer), `day` (día), `dusk` (ocaso) o `night` (noche) |
 | **Corregir momento** | Arregla el momento cuando la luz se equivocó. Está en la página del dispositivo |
 | **Nivel de Amanecer, Día, Ocaso y Noche** | Los niveles de luz, para ajustarlos sin abrir la configuración |
@@ -63,22 +63,24 @@ El momento se sigue calculando con los demás sensores, con el exterior o solo c
 
 El aviso se va solo cuando el sensor vuelve o deja de usarse. Un sensor pegado en un valor no se detecta.
 
-## Overlays
+## Modos
 
-Un overlay es un modo que se pone por encima del momento, uno a la vez. Vienen creados Sueño, Ausente, Manual y Siempre activo. Puedes cambiarlos, borrarlos o crear otros con **Agregar overlay**. También puedes fijar un momento a mano.
+Un modo se pone por encima del momento, uno a la vez. Vienen creados Sueño, Ausente, Manual y Siempre activo. Puedes cambiarlos, borrarlos o crear otros con **Agregar modo**. También puedes fijar un momento a mano.
 
-Sin overlay, una habitación está en uno de estos dos:
+Sin modo, una habitación está en uno de estos dos:
 
-- **Hogar** (`home`): sigue al Hogar. Si el Hogar tiene un overlay o un momento fijo, la habitación lo muestra. Si no, muestra su propio momento.
+- **Hogar** (`home`): sigue al Hogar. Si el Hogar tiene un modo o un momento fijo, la habitación lo muestra. Si no, muestra su propio momento.
 - **Auto** (`auto`): su propio momento, tenga lo que tenga el Hogar. Así puedes dejar toda la casa en Noche y una sola habitación en Auto.
 
-Cuando un overlay termina o lo quitas, la habitación vuelve a Hogar, salvo que en sus ajustes elijas Auto.
+Cuando un modo termina o lo quitas, la habitación vuelve a Hogar, salvo que en sus ajustes elijas Auto.
 
-Cada overlay tiene ícono y color. Los colores de Amanecer, Día, Ocaso y Noche están en los ajustes del Hogar y valen para todas las habitaciones. Las [tarjetas](docs/cards.es.md) los usan. Otras pueden leerlos en el atributo `appearance` de **Overlay**.
+Cada modo tiene ícono y color. Los colores de Amanecer, Día, Ocaso y Noche están en los ajustes del Hogar y valen para todas las habitaciones. Las [tarjetas](docs/cards.es.md) los usan. Otras pueden leerlos en el atributo `appearance` de **Modo**.
+
+En las acciones, un modo se llama `overlay`. También en el identificador de su entidad, si instalaste Room State antes de la 0.0.8.
 
 | Acción | Qué hace |
 |---|---|
-| `room_state.set_overlay` | Pone un overlay, con un término opcional: `duration` o `until_moment`. También acepta `home` y `auto` |
+| `room_state.set_overlay` | Pone un modo, con un término opcional: `duration` o `until_moment`. También acepta `home` y `auto` |
 | `room_state.clear_overlay` | Lo quita, y la habitación vuelve a Hogar. Con `only`, solo si es ese |
 | `room_state.correct_moment` | Arregla un momento equivocado |
 
@@ -92,13 +94,13 @@ actions:
       until_moment: dawn
 ```
 
-`until_moment` acepta `dawn` (amanecer), `day` (día), `dusk` (ocaso), `night` (noche) o `next`, el próximo, cualquiera que sea. Es el momento de esa habitación, no una hora del reloj. Si la habitación se lo salta o no lo usa, el overlay termina en el que sigue. Con `duration: 0` no tiene límite. Sin ninguno, dura lo configurado en el overlay.
+`until_moment` acepta `dawn` (amanecer), `day` (día), `dusk` (ocaso), `night` (noche) o `next`, el próximo, cualquiera que sea. Es el momento de esa habitación, no una hora del reloj. Si la habitación se lo salta o no lo usa, el modo termina en el que sigue. Con `duration: 0` no tiene límite. Sin ninguno, dura lo configurado en el modo.
 
 ## Tarjetas
 
 La integración trae dos tarjetas para tus tableros, con editor visual y compatibles con UIX. No hay nada más que instalar.
 
-- **Room State: control** muestra el estado de una habitación como un paisaje. Arrastra el sol para fijar un momento, elige un overlay y cuánto dura.
+- **Room State: control** muestra el estado de una habitación como un paisaje. Arrastra el sol para fijar un momento, elige un modo y cuánto dura.
 - **Room State: historial** muestra cuándo cambió de estado una habitación y con qué luz, como barra, sobre un fondo de colores o como registro.
 
 Mira [todas sus opciones](docs/cards.es.md).

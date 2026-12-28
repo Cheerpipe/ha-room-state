@@ -27,21 +27,21 @@ range: week
 
 ## Control
 
-The card is a landscape: the sky of the moment the room is at, or of the color of its overlay. The line is the way of the light through the day.
+The card is a landscape: the sky of the moment the room is at, or of the color of its mode. The line is the way of the light through the day.
 
 - **The big circle** is what the room is at. Drag it to a moment, or touch the moment, to hold the room there. Nothing changes until you let go. Touch the circle to see the details.
 - **The small circle** is the moment the light leads to, when the room is at something else.
 - **Home and Auto** say whom the room follows: the home, or its own light. The home only has Auto.
-- **The overlays** are next to them. The filled button is what you chose. The outlined one is what the home has on.
+- **The modes** are next to them. The filled button is what you chose. The outlined one is what the home has on.
 - **Up on the right** is how long it lasts. Touch it to change it: some hours, until a moment, or no limit. The moment that ends it has a ring, and the line goes up to it.
 
 Under the state, the card says who decides when it is not the room itself: inherited from the home, pinned by the home, or Auto. If you corrected the moment by hand, it says that too.
 
-Holding a moment is an overlay: the room stays there, whatever the light does, until it ends or you take it off. If the light got the moment wrong, use **Correct moment** on the page of the device instead. It keeps changing with the light afterwards.
+Holding a moment is a mode: the room stays there, whatever the light does, until it ends or you take it off. If the light got the moment wrong, use **Correct moment** on the page of the device instead. It keeps changing with the light afterwards.
 
 ## History
 
-- **Bar** (`bar`): a strip with the moments, another with the overlays, and the curve of the light. **7 days** compares the last days and shows when each moment usually starts. Choose a day to open it.
+- **Bar** (`bar`): a strip with the moments, another with the modes, and the curve of the light. **7 days** compares the last days and shows when each moment usually starts. Choose a day to open it.
 - **Background** (`background`): the curve of the light on the colors of the moments.
 - **Log** (`log`): each change with its time and its reason. Choose one to see the light around it.
 
@@ -72,7 +72,7 @@ Both cards:
 |---|---|---|
 | `device` | ID of a room, or of the home | |
 | `name` | A text, or the parts that the tile card accepts | The name of the device |
-| `color` | A theme color (`teal`) or a CSS color: that of the overlays without one in the control, that of the curve in the history | `primary` |
+| `color` | A theme color (`teal`) or a CSS color: that of the modes without one in the control, that of the curve in the history | `primary` |
 | `appearance` | `card`, or `plain` for no frame or background | `card` |
 | `show_…` | `true` or `false`, see below | |
 | `tap_action`, `hold_action`, `double_tap_action` | [Actions](https://www.home-assistant.io/dashboards/actions/) on the state of the room | More-info on tap |
@@ -81,7 +81,7 @@ Control:
 
 | Option | Values | Default |
 |---|---|---|
-| `overlays` | List with the overlays to show, in order | All of them |
+| `overlays` | List with the modes to show, in order | All of them |
 
 History:
 
@@ -135,7 +135,7 @@ uix:
 
 | Variable | What it changes |
 |---|---|
-| `--room-accent-color` | Overlays without a color of their own |
+| `--room-accent-color` | Modes without a color of their own |
 | `--room-option-radius` | Corners of the buttons and the strips |
 | `--ground-option` | Buttons of the control |
 | `--room-option-background` | The empty part of the strips |
@@ -144,9 +144,9 @@ uix:
 | `--room-area-opacity` | The fill under the curve |
 | `--room-zone-opacity` | The colors behind the curve, in `background` |
 | `--room-chart-height`, `--room-crossing-height` | The chart, and the detail of a change in the log |
-| `--room-strip-height`, `--room-overlay-height` | The strips of moments and overlays |
+| `--room-strip-height`, `--room-overlay-height` | The strips of moments and modes |
 
-Set `--option-color` and `--option-text-color` on any `.colored` element to change the color of an overlay or a moment there.
+Set `--option-color` and `--option-text-color` on any `.colored` element to change the color of a mode or a moment there.
 
 **Selectors**
 
@@ -154,7 +154,7 @@ Set `--option-color` and `--option-text-color` on any `.colored` element to chan
 |---|---|
 | `ha-card.horizon`, `.bar`, `.background`, `.log` | The control, and the layouts of the history |
 | `ha-card.plain`, `.unavailable`, `[data-state="…"]`, `[data-source="…"]` | The state, and where it comes from: `moment`, `room` or `home` |
-| `[data-option="…"]` | Anything that stands for an overlay or a moment. Overlays go by their name; moments are `dawn`, `day`, `dusk` and `night` |
+| `[data-option="…"]` | Anything that stands for a mode or a moment. Modes go by their name; moments are `dawn`, `day`, `dusk` and `night` |
 | `.head`, `.name`, `.state`, `.origin`, `.until` | Top of the control |
 | `.sky`, `.orb`, `.stop`, `.stop.real`, `.stop.end`, `.way`, `.star`, `.cloud` | The sky: the big circle, the moments and the line |
 | `.ground`, `.follow`, `.overlays`, `.option`, `.option.selected`, `.option.inherited` | The buttons |
