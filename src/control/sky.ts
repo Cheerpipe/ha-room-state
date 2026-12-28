@@ -3,13 +3,14 @@
  * room is at, and can be taken to a moment. The small one is where the light
  * is, when the room is at something else.
  */
-import { css, html, nothing, svg } from "lit";
+import { css, html, nothing, svg, unsafeCSS } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { colorVars } from "../colors";
 import { renderIcon } from "../icon";
 import type { Option } from "../room";
 import {
+  ALONG,
   around,
   linePath,
   NARROW,
@@ -58,7 +59,7 @@ const stopSheet = (ev: TouchEvent) => ev.stopPropagation();
 
 export const renderSky = (view: ControlView, scene: Scene) => {
   const { room, width, drag, text, shows } = view;
-  const { places, level, step } = wayOf(width);
+  const { places, level, top, step } = wayOf(width);
   const percent = (pixels: number) => (pixels / width) * 100;
   const narrow = width < NARROW;
   const real = room.moments.find(({ selected }) => selected);
@@ -148,8 +149,8 @@ export const renderSky = (view: ControlView, scene: Scene) => {
         class=${classMap({ orb: true, colored: true, dragging: Boolean(drag) })}
         style=${styleMap({
           ...colorVars(shown.color),
-          left: `${x}%`,
-          top: `${level(x)}%`,
+          [ALONG]: String(x),
+          top,
         })}
         aria-hidden="true"
         @pointerdown=${view.grab}
@@ -294,6 +295,7 @@ export const skyStyles = css`
 
     .orb {
       position: absolute;
+      left: calc(1% * var(${unsafeCSS(ALONG)}));
       width: 60px;
       height: 60px;
       margin: -30px;
@@ -312,8 +314,7 @@ export const skyStyles = css`
       user-select: none;
       cursor: grab;
       transition:
-        left 320ms ease-out,
-        top 320ms ease-out,
+        ${unsafeCSS(ALONG)} 600ms ease-in-out,
         transform 150ms ease-out,
         background-color 180ms ease-in-out;
       --mdc-icon-size: 32px;

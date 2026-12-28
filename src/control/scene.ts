@@ -67,9 +67,31 @@ export interface Way {
   places: Record<string, number>;
   /** How far down the way goes at a point, in percent. */
   level(x: number): number;
+  /** The same in CSS, for what moves along the way by changing `ALONG`. */
+  top: string;
   /** Between a moment and the next, in percent. */
   step: number;
 }
+
+/** Where something is along the way, in percent, as a number that CSS animates. */
+export const ALONG = "--room-state-along";
+
+// Only a registered property has steps in between, and `@property` does not
+// work inside a card. Without it, or if it was already there, all still shows.
+try {
+  CSS.registerProperty({
+    name: ALONG,
+    syntax: "<number>",
+    inherits: false,
+    initialValue: "0",
+  });
+} catch {
+  // The circle jumps instead of moving.
+}
+
+/** The middle of the way, and how far it goes up and down from it. */
+const MIDDLE = 38;
+const SWING = 22;
 
 /** The light: up at dawn, highest by day, and lowest at night. */
 export const wayOf = (width: number): Way => {
@@ -78,7 +100,9 @@ export const wayOf = (width: number): Way => {
   const step = span / (MOMENTS.length - 1);
   return {
     places: Object.fromEntries(MOMENTS.map((id, i) => [id, edge + i * step])),
-    level: (x) => 38 - 22 * Math.sin(((x - edge) / span) * 1.5 * Math.PI),
+    level: (x) =>
+      MIDDLE - SWING * Math.sin(((x - edge) / span) * 1.5 * Math.PI),
+    top: `calc(1% * (${MIDDLE} - ${SWING} * sin((var(${ALONG}) - ${edge}) / ${span} * 270deg)))`,
     step,
   };
 };
