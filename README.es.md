@@ -13,15 +13,16 @@ Room State les dice a tus automatizaciones en qué estado está cada habitación
 
 ## Instalación
 
-Necesitas Home Assistant 2026.12 o posterior.
+**Requiere Home Assistant 2026.12.2 o superior.** Las versiones anteriores no son compatibles porque tienen [vulnerabilidades de seguridad críticas](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/).
 
-### HACS (recomendado)
+### Marketplace (recomendado)
 
-1. En HACS, abre **⋮ → Repositorios personalizados**.
-2. Añade `https://github.com/Cheerpipe/ha-room-state` con el tipo **Integración**.
-3. Instala **Room State** y reinicia Home Assistant.
+1. En Home Assistant, ve a **Ajustes → Marketplace** y elige **Añadir desde enlace**.
+2. Escribe `https://github.com/Cheerpipe/ha-room-state` y confirma. Si aún no conectaste GitHub, el Marketplace te pedirá hacerlo.
+3. Abre **Room State** en la lista y pulsa **Instalar**.
+4. Reinicia Home Assistant si te lo pide.
 
-### Manual
+### Manual (alternativa)
 
 Copia `custom_components/room_state` a la carpeta `custom_components` de tu configuración y reinicia.
 

@@ -13,15 +13,16 @@ Room State tells your automations what state each room is in: the time of day, w
 
 ## Installation
 
-You need Home Assistant 2026.12 or later.
+**Requires Home Assistant 2026.12.2 or newer.** Earlier versions are not supported because they have [critical security vulnerabilities](https://www.home-assistant.io/blog/2026/12/11/critical-security-update-in-home-assistant-2026-12-2/).
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-1. In HACS, open **⋮ → Custom repositories**.
-2. Add `https://github.com/Cheerpipe/ha-room-state` with the type **Integration**.
-3. Install **Room State** and restart Home Assistant.
+1. In Home Assistant, go to **Settings → Marketplace** and select **Add from link**.
+2. Enter `https://github.com/Cheerpipe/ha-room-state` and select **Add**. If you haven't connected GitHub yet, the Marketplace asks you to do it.
+3. Open **Room State** in the list and select **Install**.
+4. Restart Home Assistant if it asks you to.
 
-### Manual
+### Manual (alternative)
 
 Copy `custom_components/room_state` to the `custom_components` folder of your configuration and restart.
 
